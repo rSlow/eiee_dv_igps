@@ -13,12 +13,10 @@
     </facet>
   </component>
   <component name="NewModuleRootManager">
-    <content url="file://$MODULE_DIR$">
-      <sourceFolder url="file://$MODULE_DIR$/backend/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/frontend/src" isTestSource="false" />
-      <excludeFolder url="file://$MODULE_DIR$/.venv" />
-      <excludeFolder url="file://$MODULE_DIR$/backend/.venv" />
-      <excludeFolder url="file://$MODULE_DIR$/data" />
+    <content url="file://$MODULE_DIR$/../eiee_dv_igps">
+      <sourceFolder url="file://$MODULE_DIR$/../eiee_dv_igps/frontend/src" isTestSource="false" />
+      <excludeFolder url="file://$MODULE_DIR$/../eiee_dv_igps/.venv" />
+      <excludeFolder url="file://$MODULE_DIR$/../eiee_dv_igps/data" />
     </content>
     <orderEntry type="jdk" jdkName="uv (dv_igps)" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
