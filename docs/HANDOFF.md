@@ -15,8 +15,10 @@
   `GET /api/auth/me`, страница входа (react-hook-form + zod), реестр
   `pagesRegistry` + guard по `page.code`/`permissions`, слои FSD
   (`app/pages/widgets/features/entities/shared`), `shared/ui/DataTable`
-  (серверные пагинация/сортировка). 24 vitest-теста (включая интеграционный
-  `src/app/App.test.tsx` про выход); build и eslint чистые.
+  (серверные пагинация/сортировка). 25 vitest-тестов (включая интеграционный
+  `src/app/App.test.tsx` про выход и стартовый лоадер); build и eslint чистые.
+- Стартовый лоадер на весь экран держится, пока профиль и первая страница (чанк + `prefetch`)
+  не готовы — каркас появляется сразу с готовой страницей, без «прыжка» спиннера.
 - Токены: JWT в localStorage (zustand persist, ключ `eiee.auth.tokens`);
   `authMiddleware` подставляет Bearer и при 401 один раз обновляет пару
   через `/api/auth/refresh` и повторяет запрос.

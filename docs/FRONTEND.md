@@ -75,20 +75,32 @@ src/
 ## Роутинг и реестр страниц
 
 - Бэкенд отдаёт `me.pages` (`code, title, path, icon, order`) — это и есть меню/маршруты.
-  `app/router/pagesRegistry.tsx` сопоставляет `page.code` → lazy-компонент
-  (`{path, component, permissions?}`); коды — `Pages.*` из `apps/accounts/pages.py`.
+  `app/router/pagesRegistry.tsx` сопоставляет `page.code` → модуль страницы:
+  `{path, load: () => import('@pages/x').then((m) => m.XPage), prefetch?, permissions?}`
+  (коды — `Pages.*` из `apps/accounts/pages.py`). `lazy`/`Suspense` не используем.
+- `app/router/pageLoader.ts` — кеш компонентов (`getLoadedPage`, `loadPageComponent`),
+  `preparePage` (чанк + опциональный `prefetch(queryClient)` для предзагрузки данных страницы),
+  `usePageReady(code)` — готова ли страница текущего адреса.
 - `AppRoutes.tsx`: маршруты строятся в `useMemo` из `sortedPages(me)` (есть в `me.pages` и в
-  реестре) → `useRoutes(routeObjects)`. Пока `isAuthenticated && isPending` — `FullScreenLoader`.
+  реестре) → `useRoutes(routeObjects)`. **Стартовый лоадер**: пока `isAuthenticated` и
+  (`me` грузится ИЛИ первая страница не готова: `!booted && !pageReady`) — `FullScreenLoader`
+  на весь экран; каркас показываем сразу с готовой страницей (без «прыжка» спиннера).
+  `booted` — защёлка после первого показа каркаса: при переходах внутри приложения каркас
+  уже не снимается (если чанк новой страницы не загружен — `PageOutlet` покажет
+  `FullScreenLoader variant="content"`). `findRouteCode(me, pathname)` — какой код грузить
+  (`/` → первая доступная страница).
 - `/login` — публичная; всё остальное под `<RequireAuth/>` (без токена → `/login?next=...`)
   → `<AppLayout/>` (AppShell + `<Outlet/>`):
   `index` → `HomeRedirect` (первая доступная страница, иначе заглушка «Нет доступных разделов»),
   страницы из `me.pages`, `*` → `FallbackRoute`: путь есть в реестре (но закрыт) → 403, иначе 404.
 - `PageOutlet` (`code`): проверяет `permissions` из реестра через `hasPermission` → 403,
-  затем `<Suspense fallback={<FullScreenLoader/>}><LazyPage/></Suspense>`.
+  затем рендерит компонент из кеша (`createElement(Page)` — компонент не создаётся в рендере,
+  иначе ругается `react-hooks/static-components`); не загружен — запускает загрузку и показывает
+  content-лоадер.
 - **Как добавить страницу**: константа + `PageDef` в `backend/apps/accounts/pages.py` →
   `sync_rbac` (и выдать страницу роли в админке) → модуль `src/pages/<name>/index.ts`
-  с компонентом → запись в `pagesRegistry` (code, path, lazy import) → опционально
-  `permissions: [...]`.
+  с компонентом → запись в `pagesRegistry` (`path`, `load`, при необходимости `prefetch`
+  и `permissions`).
 
 ## Грабли и особенности библиотек
 
@@ -156,8 +168,9 @@ src/
 - dayjs: `import 'dayjs/locale/ru'; dayjs.locale('ru')` в `AppProviders` (+ `DatesProvider`).
 - Иконки: `shared/lib/icons.tsx` — `getPageIcon(Page.icon)` (user/users/clipboard/book/list/check,
   неизвестное → `IconPoint`); новые иконки добавлять туда же.
-- `FullScreenLoader`: `variant="viewport"` (высота `100dvh` — до отрисовки каркаса, в `AppRoutes`)
-  и `variant="content"` (внутри `AppShell.Main`: `minHeight: calc(100dvh - var(--app-shell-header-offset)
+- `FullScreenLoader`: `variant="viewport"` (высота `100dvh` — до отрисовки каркаса, в `AppRoutes`;
+  держится до готовности первой страницы, см. «Роутинг») и `variant="content"` (внутри
+  `AppShell.Main`: `minHeight: calc(100dvh - var(--app-shell-header-offset)
   - var(--app-shell-padding) * 2)`, иначе 100vh не учитывает шапку/отступы — лоадер уезжает
   вниз-вправо и появляется прокрутка). Внутри каркаса всегда `content`.
 
@@ -174,6 +187,8 @@ src/
   - `vi.stubEnv('VITE_API_URL', 'http://localhost')` — иначе `new Request('/api/...')` в Node
     падает («Failed to parse URL»);
   - в фейковом fetch обрабатывать относительные URL вручную (`new URL(raw, 'http://localhost')`);
-  - ленивые страницы грузятся по `Suspense` — ждать `findBy...` с запасом времени и
-    поднимать таймаут теста (`it(..., 30000)`): первый импорт Mantine небыстрый.
+  - страницы подгружаются через `pageLoader` (каркас появляется только после готовности
+    первой страницы) — ждать `findBy...` с запасом времени и поднимать таймаут теста
+    (`it(..., 30000)`): первый импорт Mantine небыстрый; отдельный тест с «задержанным»
+    `/api/auth/me` проверяет, что до готовности профиля каркаса (`navigation`) нет — только лоадер.
 - Mantine-компоненты в юнит-тестах оборачивать в `<MantineProvider env="test">`.

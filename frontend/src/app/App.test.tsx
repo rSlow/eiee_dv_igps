@@ -71,7 +71,8 @@ describe('App: выход из системы', () => {
 
         useTokensStore.getState().setTokens({access: 'a.b.c', refresh: 'r.r.r'});
         render(<App/>);
-        await screen.findByText('Иванов Иван Иванович', {}, {timeout: 3000});
+        // ждём именно страницу профиля: кнопка «Выйти» есть только на ней
+        await screen.findByRole('button', {name: 'Выйти'}, {timeout: 5000});
         return useTokensStore;
     }
 
@@ -99,5 +100,47 @@ describe('App: выход из системы', () => {
             expect(tokensStore.getState().accessToken).toBeNull();
         });
         expect(await screen.findByText('Вход в систему', {}, {timeout: 3000})).toBeInTheDocument();
+    }, 30000);
+
+    it('до готовности профиля показывает полноэкранный лоадер без каркаса', async () => {
+        let releaseMe: () => void = () => undefined;
+        const meGate = new Promise<void>((resolve) => {
+            releaseMe = resolve;
+        });
+        const baseFetch = globalThis.fetch;
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+                const rawUrl =
+                    typeof input === 'string'
+                        ? input
+                        : input instanceof URL
+                          ? input.toString()
+                          : input.url;
+                if (new URL(rawUrl, 'http://localhost').pathname === '/api/auth/me') {
+                    await meGate;
+                }
+                return baseFetch(input, init);
+            }),
+        );
+
+        const {App} = await import('./App');
+        const {useTokensStore} = await import('@shared/api');
+        useTokensStore.getState().setTokens({access: 'a.b.c', refresh: 'r.r.r'});
+        render(<App/>);
+
+        // пока профиль не пришёл — только полноэкранный лоадер, каркаса нет
+        expect(await screen.findByText('Загрузка…', {}, {timeout: 3000})).toBeInTheDocument();
+        expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+        expect(screen.queryByText('Загрузка профиля…')).not.toBeInTheDocument();
+
+        releaseMe();
+
+        // каркас и готовая страница появляются вместе
+        expect(await screen.findByRole('navigation', {}, {timeout: 5000})).toBeInTheDocument();
+        expect(
+            await screen.findByRole('button', {name: 'Выйти'}, {timeout: 5000}),
+        ).toBeInTheDocument();
+        expect(screen.queryByText('Загрузка…')).not.toBeInTheDocument();
     }, 30000);
 });

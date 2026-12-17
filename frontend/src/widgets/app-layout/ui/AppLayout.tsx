@@ -30,7 +30,7 @@ export function AppLayout() {
                         />
                         <Title order={4}>
                             <Link to="/" style={{color: 'inherit', textDecoration: 'none'}}>
-                                ЭИОС ДВ ИГПС
+                                Электронная информационная образовательная среда
                             </Link>
                         </Title>
                     </Group>

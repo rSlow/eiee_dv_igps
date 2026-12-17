@@ -24,7 +24,9 @@ export function LoginPage() {
         <Container size={420} py={80}>
             <Stack gap="lg">
                 <Stack gap={4} align="center">
-                    <Title order={2}>ЭИОС ДВ ИГПС</Title>
+                    <Title order={2}>
+                        Электронная информационная образовательная среда
+                    </Title>
                     <Text size="sm" c="dimmed">
                         Вход в систему
                     </Text>
