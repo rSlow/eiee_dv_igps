@@ -114,7 +114,7 @@
 - после правки моделей/прав: `migrate` (dev-БД), затем `sync_rbac`, затем экспорт
   OpenAPI → `npm run gen:api`
 - браузерная проверка UI: `%TEMP%\pw_igps` — `node check.mjs` (тема/a11y),
-  `node login.mjs` (вход), `node personnel.mjs` (личный состав); нужен запущенный
-  `npm run dev` (5173)
+  `node login.mjs` (вход), `node menu.mjs` (меню и страницы личного состава),
+  `node network.mjs` (ошибки связи); нужен запущенный `npm run dev` (5173)
 
 
