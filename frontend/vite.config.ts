@@ -22,5 +22,16 @@ export default defineConfig({
                 additionalData: `@use "@/styles/variables.scss" as *;`
             }
         }
-    }
+    },
+    server: {
+        // В dev браузер ходит на тот же origin (Vite), поэтому CORS не нужен.
+        // Те же префиксы, что проксирует nginx в deploy/nginx/dev.conf:
+        // API, админка, CKEditor, статика и медиа Django.
+        proxy: {
+            '^/(api|admin|ckeditor5|static|media)(/|$)': {
+                target: 'http://127.0.0.1:8000',
+                changeOrigin: true,
+            },
+        },
+    },
 })

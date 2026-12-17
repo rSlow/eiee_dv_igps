@@ -12,6 +12,17 @@
     ],
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
+    /* Алиасы должны совпадать с resolve.alias в vite.config.ts
+       (пути считаются от tsconfig, поэтому baseUrl не нужен — он deprecated в TS 6) */
+    "paths": {
+      "@/*": ["./src/*"],
+      "@components/*": ["./src/components/*"],
+      "@features/*": ["./src/features/*"],
+      "@shared/*": ["./src/shared/*"],
+      "@services/*": ["./src/services/*"],
+      "@hooks/*": ["./src/hooks/*"],
+      "@types/*": ["./src/types/*"]
+    },
     /* Обязательно для составных проектов */
     "composite": true,
     "emitDeclarationOnly": true,

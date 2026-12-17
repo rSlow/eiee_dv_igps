@@ -3,7 +3,6 @@ name = "backend"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-namespace = true
 authors = [
     { name = "rs1ow", email = "redmaxx4@gmail.com" }
 ]
@@ -11,16 +10,14 @@ requires-python = ">=3.12"
 dependencies = [
     "django>=6.1",
     "django-ckeditor-5>=0.2.20",
-    "djangorestframework>=3.18.0",
+    "django-ninja>=1.8.0",
     "gunicorn>=27.0.1",
     "nh3>=0.3.8",
     "psycopg[binary]>=3.3.10",
     "python-dotenv>=1.2.4",
 ]
 
-#[project.scripts]
-#backend = "backend:main"
-
-[build-system]
-requires = ["uv_build>=0.12.5,<0.13.0"]
-build-backend = "uv_build"
+[tool.uv]
+# Проект не собирается и не ставится как пакет: Django-код (manage.py, config/, apps/)
+# лежит плоско в backend/ и импортируется за счёт рабочей директории.
+package = false

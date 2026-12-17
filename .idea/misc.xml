@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="Black">
-    <option name="sdkName" value="Poetry (dv_igps) (2)" />
+    <option name="sdkName" value="uv (eiee_dv_igps)" />
   </component>
-  <component name="ProjectRootManager" version="2" project-jdk-name="uv (dv_igps)" project-jdk-type="Python SDK" />
+  <component name="ProjectRootManager" version="2" project-jdk-name="uv (eiee_dv_igps)" project-jdk-type="Python SDK" />
 </project>

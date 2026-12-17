@@ -26,3 +26,7 @@ dist-ssr
 # TypeScript build artifacts
 *.d.ts
 !vite-env.d.ts
+!src/vite-env.d.ts
+# Сгенерированные из OpenAPI типы (npm run gen:api) коммитятся —
+# без них не соберётся `npm run build` в Docker/CI
+!src/shared/types/api.d.ts

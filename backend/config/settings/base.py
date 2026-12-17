@@ -15,7 +15,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
-ENV_PATH = BASE_DIR.parent.parent.parent / ".env"
+ENV_PATH = BASE_DIR.parent / ".env"
 load_dotenv(ENV_PATH)
 
 # Quick-start development settings - unsuitable for production
@@ -33,7 +33,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'rest_framework',
+    'ninja',  # нужен для management-команды export_openapi_schema
     'django_ckeditor_5',
     'apps.content',
 ]

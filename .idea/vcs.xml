@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="VcsDirectoryMappings">
+    <mapping directory="$PROJECT_DIR$/../3x-ui" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/../AquaControllerETC" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/../ege_parser" vcs="Git" />
     <mapping directory="$PROJECT_DIR$" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/../eios_marks_setter" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/../goToVladi" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/../idiotDiaryV2" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/../otpuskRaportGenerator" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/../workBirthdays" vcs="Git" />
   </component>
 </project>

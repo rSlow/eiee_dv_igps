@@ -1,0 +1,11 @@
+.venv/
+venv/
+__pycache__/
+.idea/
+node_modules/
+*.pyc
+.pytest_cache/
+dist/
+build/
+backend/data/cards/
+docs/HISTORY.md

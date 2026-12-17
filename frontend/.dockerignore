@@ -2,3 +2,11 @@ node_modules
 dist
 .git
 .idea
+*.tsbuildinfo
+
+# Артефакты tsc -b, которые лежат рядом с исходниками локально.
+# В образе их заново создаст сборка; исключение — нужные для сборки файлы.
+*.d.ts
+src/**/*.d.ts
+!src/vite-env.d.ts
+!src/shared/types/api.d.ts
