@@ -19,7 +19,7 @@ function getInitials(name: string): string {
 export function UserMenu() {
     const {data: me} = useMe();
     const navigate = useNavigate();
-    const {logout, isPending} = useLogout();
+    const {logout} = useLogout();
 
     if (!me) {
         return null;
@@ -58,7 +58,6 @@ export function UserMenu() {
                 <Menu.Item
                     color="red"
                     leftSection={<IconLogout size={14}/>}
-                    disabled={isPending}
                     onClick={() => {
                         logout();
                         navigate('/login', {replace: true});

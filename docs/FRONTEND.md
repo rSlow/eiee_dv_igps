@@ -1,0 +1,175 @@
+# Фронтенд — краткий справочник
+
+Выжимка для быстрого старта в новом чате: структура, потоки и грабли библиотек
+(Mantine 9, TanStack Table 9, openapi-fetch/react-query, vitest). Полные решения —
+`docs/architecture.md` §3/§8, статус — `docs/HANDOFF.md`.
+
+## Стек и команды
+
+React 19.2, Vite 8, TypeScript 6, react-router 7 (`react-router-dom`),
+@tanstack/react-query 5 + openapi-fetch + openapi-react-query, zustand 5 (+persist),
+react-hook-form 7 + zod 4 (+@hookform/resolvers), Mantine 9 (`core/hooks/dates/
+notifications/modals`), @tanstack/react-table 9, @dnd-kit, dayjs, @tabler/icons-react.
+PostCSS-пресет Mantine (`postcss.config.cjs`); SCSS (sass-embedded) с автоимпортом
+`src/styles/variables.scss` во все .scss. Тесты — vitest 5 + React Testing Library + jsdom.
+
+```
+npm run dev        # vite, /api проксирует на http://127.0.0.1:8000
+npm run build      # tsc -b && vite build
+npm run test       # vitest run (npm run test:watch — режим наблюдения)
+npm run lint       # eslint .
+npm run gen:api    # openapi-typescript docs/api/openapi.json → src/shared/types/api.d.ts
+```
+
+## Структура (FSD) и алиасы
+
+Алиасы в `vite.config.ts` + `tsconfig.app.json`/`tsconfig.json`: `@` → `src`,
+`@app`, `@pages`, `@widgets`, `@features`, `@entities`, `@shared`.
+Направление импортов: `app → pages → widgets → features → entities → shared`.
+
+```
+src/
+  main.tsx                     стили Mantine → index.css → <App/>
+  app/App.tsx                  AppProviders + AppRouter
+  app/providers/               AppProviders (QueryClient, MantineProvider, DatesProvider ru,
+                               ModalsProvider, Notifications), theme.ts, queryClient.ts
+  app/router/                  pagesRegistry.tsx, AppRoutes.tsx (useRoutes), RequireAuth.tsx, AppRouter.tsx
+  widgets/app-layout/          AppLayout (AppShell) + AppNavbar (меню из me.pages) + UserMenu
+  pages/                       login, profile, forbidden, not-found, personnel/stroevki/journal/tests/testing (заглушки)
+  features/login/              LoginForm (RHF+zod), schema.ts, useLogin
+  features/logout/             useLogout, LogoutButton
+  entities/session/            useMe (api/me.ts), hasPermission/hasPage/sortedPages/firstPagePath/formatRoles
+  shared/api/                  client.ts (apiClient, $api), tokens.ts, refresh.ts,
+                               authMiddleware.ts, errors.ts, index.ts
+  shared/lib/                  ordering.ts (SortingState ↔ строка ordering API), icons.tsx (Page.icon → Tabler)
+  shared/ui/                   DataTable/ (DataTable + dataTableFeatures + tests), FullScreenLoader, PagePlaceholder
+  test/setup.ts                jest-dom, cleanup, полифиллы matchMedia/ResizeObserver
+```
+
+## Сессия и авторизация
+
+- Токены: `shared/api/tokens.ts` — zustand-store с `persist` в localStorage
+  (ключ `eiee.auth.tokens`, поля `accessToken`/`refreshToken`). Хелперы вне React —
+  `getAccessToken()`, `getRefreshToken()`, `setTokens(pair)`, `clearTokens()`;
+  для компонентов — `useIsAuthenticated()`.
+- `authMiddleware` (зарегистрирован через `apiClient.use(...)`):
+  - `onRequest` — сохраняет `request.clone()` по `id` запроса (в POST-телом клон нужен
+    для повтора), добавляет `Authorization: Bearer <access>` (кроме `/api/auth/login|refresh`);
+  - `onResponse` — при 401 (кроме login/refresh) один раз вызывает `refreshSession()`
+    и повторяет исходный запрос с новым токеном через `fetch(clone)`.
+- `refreshSession()` (`shared/api/refresh.ts`) — single-flight (один запрос на все
+  параллельные 401), идёт «сырым» fetch (не через клиент — иначе рекурсия), при ошибке/401
+  вызывает `clearTokens()`.
+- `entities/session/api/me.ts` — `useMe()`: `$api.useQuery('get', '/api/auth/me', {}, {enabled:
+  isAuthenticated, retry: false})`; `ME_QUERY_KEY = ['get', '/api/auth/me']` для инвалидации.
+- `features/login/useLogin.ts` — `$api.useMutation('post', '/api/auth/login')`; в `mutate`-колбэке
+  `setTokens(pair)` + `invalidateQueries(ME_QUERY_KEY)`.
+- `features/logout/useLogout.ts` — **не** через `mutate`: сначала `clearTokens()` +
+  `queryClient.clear()`, затем best-effort `apiClient.POST('/api/auth/logout', {body: {refresh},
+  headers: {Authorization: ...}})` (токен уже очищен, поэтому заголовок явный). Причина
+  описана в «Грабли react-query».
+- Ошибки API: `shared/api/errors.ts` — `isApiErrorBody`, `getErrorMessage(error, fallback)`,
+  `getValidationIssues`, `getErrorCode`. openapi-react-query **бросает тело ошибки**
+  (`{code, message, details}`), а не Error.
+
+## Роутинг и реестр страниц
+
+- Бэкенд отдаёт `me.pages` (`code, title, path, icon, order`) — это и есть меню/маршруты.
+  `app/router/pagesRegistry.tsx` сопоставляет `page.code` → lazy-компонент
+  (`{path, component, permissions?}`); коды — `Pages.*` из `apps/accounts/pages.py`.
+- `AppRoutes.tsx`: маршруты строятся в `useMemo` из `sortedPages(me)` (есть в `me.pages` и в
+  реестре) → `useRoutes(routeObjects)`. Пока `isAuthenticated && isPending` — `FullScreenLoader`.
+- `/login` — публичная; всё остальное под `<RequireAuth/>` (без токена → `/login?next=...`)
+  → `<AppLayout/>` (AppShell + `<Outlet/>`):
+  `index` → `HomeRedirect` (первая доступная страница, иначе заглушка «Нет доступных разделов»),
+  страницы из `me.pages`, `*` → `FallbackRoute`: путь есть в реестре (но закрыт) → 403, иначе 404.
+- `PageOutlet` (`code`): проверяет `permissions` из реестра через `hasPermission` → 403,
+  затем `<Suspense fallback={<FullScreenLoader/>}><LazyPage/></Suspense>`.
+- **Как добавить страницу**: константа + `PageDef` в `backend/apps/accounts/pages.py` →
+  `sync_rbac` (и выдать страницу роли в админке) → модуль `src/pages/<name>/index.ts`
+  с компонентом → запись в `pagesRegistry` (code, path, lazy import) → опционально
+  `permissions: [...]`.
+
+## Грабли и особенности библиотек
+
+### Mantine 9
+
+- Стили подключаются **один раз** в `main.tsx` до `index.css`: `@mantine/core/styles.css`,
+  `@mantine/dates/styles.css`, `@mantine/notifications/styles.css` (у modals своего css нет).
+  `ColorSchemeScript`/`mantineHtmlProps` нужны для SSR/Next — в Vite SPA достаточно
+  `data-mantine-color-scheme` на `<html>` (сейчас зашито `light` в `index.html`).
+- `MantineProvider`: `theme` (из `createTheme`), `defaultColorScheme`, `forceColorScheme`,
+  `env="test"` (в тестах отключает переходы/порталы). В `AppProviders` уже включены
+  `DatesProvider` (locale ru, пн первый), `ModalsProvider`, `<Notifications/>`.
+- `AppShell`: `header={{height: 56}}`, `navbar={{width, breakpoint, collapsed: {mobile: !opened}}}`,
+  слоты `AppShell.Header/Navbar/Main`; `Burger` + `useDisclosure()` для мобильного меню.
+- Полиморфный `component`: у `NavLink`/`Menu.Item`/`Button` работает
+  `component={Link} to="..."`; у `Title` `to` не типизируется (используем `<Title><Link/></Title>`).
+- Тема: `createTheme({primaryColor, defaultRadius, fontFamily, headings})`.
+- CSS-переменные Mantine доступны как `var(--mantine-color-...)`; PostCSS-пресет даёт
+  `rem()`, `light-dark()` и брейкпоинты (`mantine-breakpoint-*`) в CSS-модулях.
+
+### TanStack Table 9 (не v8!)
+
+- API полностью другой: сначала `features = tableFeatures({rowPaginationFeature,
+  rowSortingFeature})` (module-level константа!), затем `useTable({features, columns, data, ...})`.
+  Клиентские row-модели не подключаем — у нас серверные `manualPagination: true`,
+  `manualSorting: true`, `rowCount: total`, `state: {pagination, sorting}` и
+  `onPaginationChange`/`onSortingChange` (в обработчиках — `functionalUpdate(updater, current)`).
+- Колонки: `createColumnHelper<typeof features, TData>()`; у нас обёртка
+  `createDataTableColumnHelper<TData>()` (см. `shared/ui/DataTable/dataTableFeatures.ts`).
+- Рендер: `<table.FlexRender header={header}/>` / `<table.FlexRender cell={cell}/>`,
+  строки — `table.getRowModel().rows`, ячейки — `row.getAllCells()` (не getVisibleCells).
+- Сортировка колонки: `header.column.getCanSort()`, `getIsSorted()`,
+  `getToggleSortingHandler()`; `enableSorting: false` отключает.
+- `data` должен быть стабильной ссылкой: пустой массив — общий `EMPTY_ROWS`, пустая
+  сортировка — общий `EMPTY_SORTING` (иначе пересчёт модели на каждый рендер).
+- Связь с API: id колонки = имя поля API; `shared/lib/ordering.ts`:
+  `sortingToOrdering(sorting)` → `"full_name,-created_at"`, `orderingToSorting(str)` — обратно.
+- `DataTable` полностью контролируемая: `columns, data, total, page, pageSize, onPageChange,
+  onPageSizeChange, sorting, onSortingChange, isLoading, error, emptyText, pageSizeOptions`.
+  Ошибка показывается алертом, пусто — `emptyText`, внизу «Записей: N» + Select размера + Pagination.
+
+### openapi-fetch / openapi-react-query / react-query
+
+- Клиент: `createFetchClient<paths>({baseUrl})`; **middleware нельзя передать в options** —
+  только `apiClient.use(mw)`. `id` запроса одинаков в `onRequest` и `onResponse`;
+  возвращать из `onResponse` можно только `Response` (не `Request`).
+- Ошибки: клиент не бросает на HTTP-ошибки — возвращает `{data} | {error}`; хук-обёртка
+  `$api` (`openapi-react-query`) бросает `error` (тело `{code, message, details}`) как исключение.
+- `$api.useQuery(method, path, init, options)` — `init` обязателен для параметров/тела;
+  ключ запроса `[method, path, init]` (инвалидация по префиксу `['get', '/api/auth/me']`).
+- `$api.useMutation(method, path)` — **options не передавать** (именно с объектом options
+  TS выводит тип результата в `never`), колбэки — во втором аргументе `mutate`.
+- ⚠️ **Per-call колбэки `mutate(vars, {onSuccess/onSettled})` вызываются только у observer'а
+  с живыми подписчиками** (`MutationObserver.#notify` → `hasListeners()`). Если компонент
+  размонтируется до ответа сервера (например, logout + navigate), колбэк не сработает.
+  Для побочных эффектов выхода/сброса — обычные функции/`finally`, а не `useMutation`.
+- `queryClient` (дефолты): `refetchOnWindowFocus: false`, `retry: false`, `staleTime: 30s`.
+
+### Прочее
+
+- react-router 7: используем декларативный `useRoutes(routes)` внутри `BrowserRouter`
+  (маршруты зависят от `me.pages`); `Navigate`, `Outlet`, `useLocation`, `useSearchParams`.
+- zustand: `create()(persist(...))`, `partialize` — в storage только токены; вне React —
+  `useTokensStore.getState()`.
+- dayjs: `import 'dayjs/locale/ru'; dayjs.locale('ru')` в `AppProviders` (+ `DatesProvider`).
+- Иконки: `shared/lib/icons.tsx` — `getPageIcon(Page.icon)` (user/users/clipboard/book/list/check,
+  неизвестное → `IconPoint`); новые иконки добавлять туда же.
+
+### Тесты (vitest + RTL)
+
+- `src/test/setup.ts`: `@testing-library/jest-dom/vitest`, `cleanup()` после каждого теста,
+  полифиллы `window.matchMedia` и `ResizeObserver` (нужны Mantine в jsdom).
+- `vite.config.ts` → `test`: jsdom, `include: ['src/**/*.test.{ts,tsx}']`, `css: false`.
+  Импорт `defineConfig` — из `vitest/config`.
+- Интеграционный тест `src/app/App.test.tsx` (приложение с сессией, выход из системы):
+  - fetch подменяется через `vi.stubGlobal` **до** динамического `import('./App')`
+    (openapi-fetch запоминает `globalThis.fetch` при создании клиента), между тестами
+    `vi.resetModules()`;
+  - `vi.stubEnv('VITE_API_URL', 'http://localhost')` — иначе `new Request('/api/...')` в Node
+    падает («Failed to parse URL»);
+  - в фейковом fetch обрабатывать относительные URL вручную (`new URL(raw, 'http://localhost')`);
+  - ленивые страницы грузятся по `Suspense` — ждать `findBy...` с запасом времени и
+    поднимать таймаут теста (`it(..., 30000)`): первый импорт Mantine небыстрый.
+- Mantine-компоненты в юнит-тестах оборачивать в `<MantineProvider env="test">`.

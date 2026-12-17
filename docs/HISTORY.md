@@ -67,3 +67,15 @@
 - `shared/ui/DataTable` на TanStack Table 9 (серверные пагинация/сортировка), `shared/lib/ordering`
   (ordering ↔ SortingState), `shared/api/errors` (единый формат ошибок).
 - Тесты: vitest + RTL, 22 шт.; `npm run build`, `npm run lint` — чисто.
+
+## 17.12.2026 — фикс выхода, справочники по фронту/бэку
+
+- Кнопка «Выйти» не работала: per-call `onSettled` у `useMutation` react-query вызывается
+  только у observer'а с живыми подписчиками, а компонент размонтировался при `navigate`
+  раньше ответа сервера. Переписано: немедленный сброс сессии (токены + `queryClient.clear()`)
+  и фоновый `POST /api/auth/logout` с явным `Authorization`.
+- Интеграционный тест `src/app/App.test.tsx` (2 сценария выхода: профиль и меню пользователя),
+  всего 24 vitest-теста.
+- Добавлены `docs/BACKEND.md` и `docs/FRONTEND.md` — краткие справочники (карта кода,
+  контракты, грабли Mantine 9 / TanStack Table 9 / openapi-fetch / react-query / vitest).
+- В `docs/backlog.md` занесены: тёмная тема, версия для слабовидящих, вход по e-mail/телефону (+7).
