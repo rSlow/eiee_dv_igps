@@ -39,16 +39,17 @@ src/
                                ModalsProvider, Notifications), theme.ts, colorScheme.ts
                                (менеджер цветовой схемы → localStorage), queryClient.ts
   app/router/                  pagesRegistry.tsx, AppRoutes.tsx (useRoutes), RequireAuth.tsx, AppRouter.tsx
-  widgets/app-layout/          AppLayout (AppShell) + AppNavbar (меню из me.pages) + UserMenu
-  pages/                       login, profile, forbidden, not-found, personnel (таблица),
-                               stroevki/journal/tests/testing (заглушки)
+  widgets/app-layout/          AppLayout (AppShell) + AppNavbar (меню из me.pages, группы по Page.group) + UserMenu
+  pages/                       login, profile, forbidden, not-found, personnel (три страницы:
+                               курсанты/сотрудники/работники), stroevki/journal/tests/testing (заглушки)
   features/login/              LoginForm (RHF+zod), schema.ts, useLogin
   features/logout/             useLogout, LogoutButton
   features/color-scheme/       ColorSchemeToggle — светлая/тёмная тема в шапке
   features/accessibility/      A11ySync, AccessibilityToggle, a11yStore — версия для слабовидящих
-  entities/session/            useMe (api/me.ts), hasPermission/hasPage/sortedPages/firstPagePath/formatRoles
+  entities/session/            useMe (api/me.ts), hasPermission/hasPage/sortedPages/menuSections/firstPagePath/formatRoles
   entities/personnel/          api/personnel.ts — useCadets/useEmployees/useWorkers/usePersonnelOptions
-                               + queryOptions для prefetch; типы Cadet/Employee/Worker/PersonnelOptions
+                               + queryOptions (cadets/employees/workers) для prefetch;
+                               типы Cadet/Employee/Worker/PersonnelOptions
   shared/api/                  client.ts (apiClient, $api), tokens.ts, refresh.ts,
                                authMiddleware.ts, errorMiddleware.ts, errors.ts, index.ts
   shared/lib/                  ordering.ts (SortingState ↔ строка ordering API), icons.tsx (Page.icon → Tabler)
@@ -124,17 +125,29 @@ src/
   затем рендерит компонент из кеша (`createElement(Page)` — компонент не создаётся в рендере,
   иначе ругается `react-hooks/static-components`); не загружен — запускает загрузку и показывает
   content-лоадер.
-- **Как добавить страницу**: константа + `PageDef` в `backend/apps/accounts/pages.py` →
-  `sync_rbac` (и выдать страницу роли в админке) → модуль `src/pages/<name>/index.ts`
+- **Как добавить страницу**: константа + `PageDef` в `backend/apps/accounts/pages.py`
+  (`PageDef.group` — необязательная раскрывающаяся группа меню, например «Личный состав») →
+  `sync_rbac` (и выдать страницу роли в админке; устаревшие записи из БД не удаляются —
+  лишние страницы убирать в админке/шеллом) → модуль `src/pages/<name>/index.ts`
   с компонентом → запись в `pagesRegistry` (`path`, `load`, при необходимости `prefetch`
   и `permissions`).
 
-## Страница «Личный состав»
+## Меню и страницы «Личный состав»
 
+- Меню (`widgets/app-layout/ui/AppNavbar`): `menuSections(sortedPages(me))`
+  (`entities/session/model/access.ts`) собирает страницы с одинаковым `Page.group`
+  в группу (`{type: 'group', title, pages}`), остальные остаются отдельными пунктами
+  (`{type: 'page', page}`). Группа — Mantine `NavLink` с детьми (`opened`/`onChange`,
+  `childrenOffset`): раскрыта, пока в ней находится активная страница, ручное
+  сворачивание запоминается; иконка — от первой страницы группы (через `createElement`,
+  иначе ругается `react-hooks/static-components`). ⚠️ Родительский `NavLink` с детьми
+  рендерится как `<a>` без `href` с `aria-expanded` (в Playwright это не `role=button`
+  и не `role=link`); на мобильном `AppShell` прячет навбар сдвигом за экран
+  (`transform`), а не `display: none`.
 - `entities/personnel` — типы из схемы (`Cadet`, `Employee`, `Worker`, `Group`,
   `PersonnelOptions`), хуки `$api.useQuery` с `placeholderData: keepPreviousData`
   (таблица не мигает при смене страницы/фильтра), `personnelOptionsQueryOptions()` и
-  `cadetsQueryOptions(params)` — для `prefetch` в `pagesRegistry`.
+  `cadetsQueryOptions`/`employeesQueryOptions`/`workersQueryOptions` — для `prefetch`.
 - `pages/personnel`:
   - `model/filters.ts` — `PersonnelCategory`, `PersonnelFilters` (значения Select
     хранятся строками), `EMPTY_FILTERS`, `buildListParams` (пустые фильтры не
@@ -145,17 +158,21 @@ src/
     даты — dayjs `DD.MM.YYYY`, пустые значения — «—»;
   - `ui/FiltersBar.tsx` — поиск по ФИО, звание (курсанты/сотрудники), пол, курс и
     группа (курсанты; при смене курса группа сбрасывается), кнопка сброса;
-  - `ui/PersonnelPage.tsx` — `SegmentedControl` категорий + один из трёх компонентов
-    таблиц (`CadetsTable`/`EmployeesTable`/`WorkersTable` — каждый со своим хуком и
-    `DataTable`). При смене категории/фильтра/сортировки страница сбрасывается на 1;
-    поиск — `useDebouncedValue` из `@mantine/hooks` (300 мс), при очистке поля запрос
-    без поиска уходит сразу.
+  - `ui/PersonnelPage.tsx` — общий `PersonnelPage({category})` (заголовок = категория,
+    переключателя на странице нет: категория задаётся маршрутом) и три экспортируемых
+    страницы `PersonnelCadetsPage` / `PersonnelEmployeesPage` / `PersonnelWorkersPage`;
+    по категории — `CadetsTable` / `EmployeesTable` / `WorkersTable` (свой хук и
+    `DataTable`). При смене фильтра/сортировки страница сбрасывается на 1; поиск —
+    `useDebouncedValue` из `@mantine/hooks` (300 мс), при очистке поля запрос без поиска
+    уходит сразу.
 - Запросы: `$api.useQuery('get', '/api/personnel/cadets', {params: {query: params}}, ...)`.
-- В `pagesRegistry`: `prefetch` (справочники фильтров + первая страница курсантов,
-  `page=1, page_size=50` — ключ совпадает с начальным запросом страницы) и
-  `permissions: ['personnel.view']`.
-- Браузерная проверка — `%TEMP%\pw_igps\personnel.mjs` (вкладки, поиск, фильтр,
-  сброс, сортировка, мобильная вёрстка; 13 проверок).
+- В `pagesRegistry` — три записи (`personnel-cadets`, `personnel-employees`,
+  `personnel-workers`): путь `/personnel/<категория>`, `load` нужного компонента,
+  `prefetch` (справочники фильтров + первая страница списка, `page=1, page_size=50` —
+  ключ совпадает с начальным запросом страницы) и `permissions: ['personnel.view']`.
+- Браузерная проверка — `%TEMP%\pw_igps\menu.mjs` (группа и подпункты меню,
+  сворачивание, переходы, отсутствие переключателя, фильтр, мобильный drawer;
+  16 проверок).
 
 ## Тема и версия для слабовидящих
 

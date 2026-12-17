@@ -4,5 +4,7 @@ export {
     formatRoles,
     hasPage,
     hasPermission,
+    menuSections,
     sortedPages,
+    type MenuSection,
 } from './model/access';

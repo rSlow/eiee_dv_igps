@@ -86,6 +86,15 @@ class Page(TimestampedModel):
     title = models.CharField("название", max_length=150)
     path = models.CharField("путь", max_length=255)
     icon = models.CharField("иконка", max_length=100, blank=True)
+    group = models.CharField(
+        "группа меню",
+        max_length=100,
+        blank=True,
+        help_text=(
+            "Название группы в меню (например, «Личный состав»); "
+            "пусто — пункт верхнего уровня."
+        ),
+    )
     order = models.PositiveIntegerField("порядок", default=0)
     is_active = models.BooleanField("активна", default=True)
 

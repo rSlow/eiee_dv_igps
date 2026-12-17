@@ -74,7 +74,7 @@
   используется (решение 17.12.2026). E-mail обязателен и уникален (в нижнем регистре),
   телефон необязателен, но уникален и нормализуется к `+7` (`apps/accounts/phone.py`).
 - `/api/auth/me` → `{id, username, full_name, email, phone, is_superuser, roles: [{code,name}],
-  permissions: [code], pages: [{code,title,path,icon,order}]}` — меню и маршруты
+  permissions: [code], pages: [{code,title,path,icon,order,group}]}` — меню и маршруты
   фронта строятся по `pages`.
 - Проверка прав в коде: `require_permission(request, Perm.X)` → 403 `permission_denied`
   (учитывает сужение прав API-токеном). Доступы кешируются (эпоха RBAC в cache,
@@ -145,8 +145,11 @@
   курсантов/сотрудников/работников с поиском/фильтрами (звание, пол, группа,
   курс), карточки по id, справочники (`/options`, `/groups`, `/departments`).
   Изменение данных — в админке; CRUD из веба — по мере надобности.
-- Страница фронта «Личный состав»: вкладки категорий, панель фильтров, `DataTable`
-  с серверными пагинацией/сортировкой (`entities/personnel` — хуки и типы).
+- Страницы фронта «Личный состав»: три пункта в раскрывающейся группе меню
+  «Личный состав» (`Page.group`) — «Курсанты» (`/personnel/cadets`), «Сотрудники»,
+  «Работники»; на странице — панель фильтров и `DataTable` с серверными
+  пагинацией/сортировкой (`entities/personnel` — хуки и типы), переключателя
+  категорий внутри страницы нет (раздел выбирается в меню).
 
 ### stroevki — строевые записки
 
@@ -218,7 +221,9 @@
   (`page.code` → lazy-страница), маршруты строятся по `pages` из `/api/auth/me`,
   `RequireAuth` (без токена → `/login?next=...`), путь из реестра без доступа → 403,
   прочие → 404; `widgets/app-layout` (AppShell: шапка, меню разделов, меню
-  пользователя). Страницы: `login`, `profile`, заглушки разделов.
+  пользователя; страницы с одинаковым `Page.group` собираются в раскрывающуюся
+  группу меню — `menuSections`). Страницы: `login`, `profile`, три страницы
+  личного состава, заглушки разделов.
 - Авторизация на фронте: `shared/api/tokens.ts` (zustand + persist),
   `shared/api/refresh.ts` + `authMiddleware` (Bearer, повтор после refresh),
   `entities/session` (`useMe`, `hasPermission`, `hasPage`, `sortedPages`);

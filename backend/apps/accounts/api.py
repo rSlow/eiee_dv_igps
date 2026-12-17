@@ -69,6 +69,7 @@ class PageOut(Schema):
     path: str
     icon: str
     order: int
+    group: str
 
 
 class MeOut(Schema):

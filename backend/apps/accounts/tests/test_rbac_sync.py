@@ -3,7 +3,7 @@ import pytest
 from django.core.management import call_command
 
 from apps.accounts.models import Page, Permission
-from apps.accounts.pages import PAGES
+from apps.accounts.pages import PAGES, PERSONNEL_GROUP, Pages
 from apps.accounts.permissions import PERMISSIONS
 from apps.accounts.services import sync_rbac
 
@@ -22,6 +22,19 @@ def test_sync_creates_registry_entries():
     assert {definition.code for definition in PAGES} <= set(
         Page.objects.values_list("code", flat=True)
     )
+
+
+@pytest.mark.django_db
+def test_sync_pages_include_menu_group():
+    sync_rbac()
+
+    cadets = Page.objects.get(code=Pages.PERSONNEL_CADETS)
+    assert cadets.group == PERSONNEL_GROUP
+    assert cadets.path == "/personnel/cadets"
+    assert Page.objects.get(code=Pages.PERSONNEL_EMPLOYEES).group == PERSONNEL_GROUP
+    assert Page.objects.get(code=Pages.PERSONNEL_WORKERS).group == PERSONNEL_GROUP
+    # страницы верхнего уровня — без группы
+    assert Page.objects.get(code=Pages.PROFILE).group == ""
 
 
 @pytest.mark.django_db

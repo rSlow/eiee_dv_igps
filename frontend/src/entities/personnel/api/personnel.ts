@@ -40,6 +40,16 @@ export function cadetsQueryOptions(params: CadetListParams) {
     return $api.queryOptions('get', '/api/personnel/cadets', {params: {query: params}});
 }
 
+/** Параметры запроса списка сотрудников — для `prefetch` в реестре страниц. */
+export function employeesQueryOptions(params: PersonListParams) {
+    return $api.queryOptions('get', '/api/personnel/employees', {params: {query: params}});
+}
+
+/** Параметры запроса списка работников — для `prefetch` в реестре страниц. */
+export function workersQueryOptions(params: PersonListParams) {
+    return $api.queryOptions('get', '/api/personnel/workers', {params: {query: params}});
+}
+
 /** Список курсантов (серверные фильтры/сортировка/пагинация). */
 export function useCadets(params: CadetListParams) {
     return $api.useQuery(

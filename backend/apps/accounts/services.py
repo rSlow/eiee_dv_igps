@@ -75,6 +75,7 @@ def sync_rbac() -> SyncResult:
                 "title": definition.title,
                 "path": definition.path,
                 "icon": definition.icon,
+                "group": definition.group,
                 "order": definition.order,
             },
         )
@@ -134,7 +135,7 @@ def _build_user_access(user) -> dict:
     pages = list(
         pages_queryset.distinct()
         .order_by("order", "code")
-        .values("code", "title", "path", "icon", "order")
+        .values("code", "title", "path", "icon", "group", "order")
     )
     return {"roles": role_list, "permissions": permission_codes, "pages": pages}
 

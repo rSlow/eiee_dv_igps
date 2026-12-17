@@ -975,6 +975,10 @@
           "order": {
             "title": "Order",
             "type": "integer"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
           }
         },
         "required": [
@@ -982,7 +986,8 @@
           "title",
           "path",
           "icon",
-          "order"
+          "order",
+          "group"
         ],
         "title": "PageOut",
         "type": "object"

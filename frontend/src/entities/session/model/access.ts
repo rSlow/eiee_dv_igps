@@ -30,3 +30,37 @@ export function formatRoles(me: Me | null | undefined): string {
     }
     return me.roles.map((role) => role.name).join(', ');
 }
+
+/** Секция меню верхнего уровня: одиночная страница или группа страниц. */
+export type MenuSection =
+    | {type: 'page'; page: MePage}
+    | {type: 'group'; title: string; pages: MePage[]};
+
+/**
+ * Секции меню для навбара.
+ *
+ * Страницы с одинаковым `Page.group` (например, «Личный состав») собираются в
+ * одну раскрывающуюся группу, страницы без группы остаются отдельными пунктами.
+ * Порядок секций — по первой странице группы, состав группы — в порядке
+ * переданного списка (подавать `sortedPages(me)`).
+ */
+export function menuSections(pages: MePage[]): MenuSection[] {
+    const sections: MenuSection[] = [];
+    const groups = new Map<string, {type: 'group'; title: string; pages: MePage[]}>();
+
+    for (const page of pages) {
+        const title = page.group.trim();
+        if (title === '') {
+            sections.push({type: 'page', page});
+            continue;
+        }
+        let section = groups.get(title);
+        if (section === undefined) {
+            section = {type: 'group', title, pages: []};
+            groups.set(title, section);
+            sections.push(section);
+        }
+        section.pages.push(page);
+    }
+    return sections;
+}

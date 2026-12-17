@@ -1,7 +1,12 @@
 import type {QueryClient} from '@tanstack/react-query';
 import type {ComponentType} from 'react';
 
-import {cadetsQueryOptions, personnelOptionsQueryOptions} from '@entities/personnel';
+import {
+    cadetsQueryOptions,
+    employeesQueryOptions,
+    personnelOptionsQueryOptions,
+    workersQueryOptions,
+} from '@entities/personnel';
 
 export interface PageRegistryEntry {
     /** Путь по умолчанию (как в backend/apps/accounts/pages.py) — для ответа 403 на закрытые разделы. */
@@ -29,15 +34,36 @@ export const pagesRegistry: Record<string, PageRegistryEntry> = {
         path: '/profile',
         load: () => import('@pages/profile').then((module) => module.ProfilePage),
     },
-    personnel: {
-        path: '/personnel',
-        load: () => import('@pages/personnel').then((module) => module.PersonnelPage),
-        // предзагрузка справочников фильтров и первой страницы курсантов
-        // (параметры совпадают с начальными: page=1, page_size=50)
+    // «Личный состав» — группа меню из трёх страниц (`Page.group` в бэкенде):
+    // справочники фильтров грузим в prefetch каждой, плюс её первую страницу
+    // (параметры совпадают с начальными: page=1, page_size=50)
+    'personnel-cadets': {
+        path: '/personnel/cadets',
+        load: () => import('@pages/personnel').then((module) => module.PersonnelCadetsPage),
         prefetch: (queryClient) =>
             Promise.all([
                 queryClient.ensureQueryData(personnelOptionsQueryOptions()),
                 queryClient.ensureQueryData(cadetsQueryOptions({page: 1, page_size: 50})),
+            ]),
+        permissions: ['personnel.view'],
+    },
+    'personnel-employees': {
+        path: '/personnel/employees',
+        load: () => import('@pages/personnel').then((module) => module.PersonnelEmployeesPage),
+        prefetch: (queryClient) =>
+            Promise.all([
+                queryClient.ensureQueryData(personnelOptionsQueryOptions()),
+                queryClient.ensureQueryData(employeesQueryOptions({page: 1, page_size: 50})),
+            ]),
+        permissions: ['personnel.view'],
+    },
+    'personnel-workers': {
+        path: '/personnel/workers',
+        load: () => import('@pages/personnel').then((module) => module.PersonnelWorkersPage),
+        prefetch: (queryClient) =>
+            Promise.all([
+                queryClient.ensureQueryData(personnelOptionsQueryOptions()),
+                queryClient.ensureQueryData(workersQueryOptions({page: 1, page_size: 50})),
             ]),
         permissions: ['personnel.view'],
     },

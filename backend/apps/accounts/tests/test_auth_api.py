@@ -3,7 +3,7 @@ import pytest
 from django.conf import settings
 
 from apps.accounts.models import Page, Permission, UserRole
-from apps.accounts.pages import Pages
+from apps.accounts.pages import PERSONNEL_GROUP, Pages
 from apps.accounts.permissions import Perm
 from apps.accounts.services import sync_rbac
 
@@ -182,6 +182,28 @@ def test_me_returns_roles_permissions_and_pages(client, user, login):
     assert body["roles"] == [{"code": "teacher", "name": role.name}]
     assert body["permissions"] == [Perm.STROEVKI_CREATE]
     assert [page["code"] for page in body["pages"]] == [Pages.STROEVKI]
+
+
+@pytest.mark.django_db
+def test_me_pages_include_menu_group(client, user, login):
+    sync_rbac()
+    role = RoleFactory(code="personnel_viewer")
+    role.pages.add(Page.objects.get(code=Pages.PERSONNEL_CADETS))
+    UserRole.objects.create(user=user, role=role)
+
+    response = client.get("/api/auth/me", headers=login(user))
+
+    assert response.status_code == 200
+    assert response.json()["pages"] == [
+        {
+            "code": Pages.PERSONNEL_CADETS,
+            "title": "Курсанты",
+            "path": "/personnel/cadets",
+            "icon": "users",
+            "order": 21,
+            "group": PERSONNEL_GROUP,
+        }
+    ]
 
 
 @pytest.mark.django_db

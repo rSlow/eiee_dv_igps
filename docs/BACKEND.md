@@ -58,9 +58,10 @@ backend/
 5. **Права**: `require_permission(request, Perm.X)` → 403 `permission_denied`
    (учитывает сужение прав API-токеном). Новое право = константа в `Perm` + запись в
    `PERMISSIONS` + `manage.py sync_rbac` (устаревшие права удаляются из БД).
-6. **Страницы фронта**: `PageDef` в `apps/accounts/pages.py` (`Pages.*` — константы кодов);
-   `sync_rbac` создаёт/обновляет записи `Page`, лишние из БД не удаляет. Доступ ролям
-   выдаётся в админке (`Role.pages`).
+6. **Страницы фронта**: `PageDef` в `apps/accounts/pages.py` (`Pages.*` — константы кодов;
+   `PageDef.group` — необязательная группа меню, например «Личный состав»);
+   `sync_rbac` создаёт/обновляет записи `Page`, лишние из БД не удаляет (устаревшую
+   страницу убирать в админке/шеллом). Доступ ролям выдаётся в админке (`Role.pages`).
 7. **XLSX**: `build_xlsx(headers=..., rows=..., title=..., widths={1: 20}) -> bytes`,
    `xlsx_response(filename=..., ...) -> HttpResponse` (RFC 5987 для кириллицы).
 8. **Модели**: наследовать `TimestampedModel` (`created_at`/`updated_at`) и при мягком
@@ -90,7 +91,8 @@ backend/
   (`signals.py`) меняют эпоху при изменении ролей/прав/страниц/пользователей.
   Поэтому после правок RBAC в БД напрямую — `bump_rbac_epoch()` или перезапуск.
 - `/api/auth/me` → `{id, username, full_name, email, phone, is_superuser, roles, permissions, pages}`;
-  `pages` (code/title/path/icon/order) — источник меню и маршрутов фронта.
+  `pages` (`code/title/path/icon/order/group`) — источник меню и маршрутов фронта;
+  страницы с одинаковым `group` фронт показывает раскрывающейся группой меню.
 - Команды: `manage.py sync_rbac`; `manage.py issue_api_token <логин> [--name] [--days]
   [--permission <код>]` (сырой токен печатается один раз).
 
@@ -116,6 +118,9 @@ backend/
 - Данные заводятся в админке: fieldsets (личные данные / служебные / документы /
   контакты / учётная запись), поиск, фильтры (`rank`, `gender`, `group__course`),
   `autocomplete_fields` для групп.
+- Страницы фронта раздела (в `apps/accounts/pages.py`, группа меню «Личный состав»):
+  `personnel-cadets` (`/personnel/cadets`), `personnel-employees`, `personnel-workers`;
+  в `pagesRegistry` фронта — по записи на каждую, право у всех `personnel.view`.
 
 ## Прочее
 

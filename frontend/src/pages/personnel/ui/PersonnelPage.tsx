@@ -1,4 +1,4 @@
-import {SegmentedControl, Stack, Title} from '@mantine/core';
+import {Stack, Title} from '@mantine/core';
 import {useDebouncedValue} from '@mantine/hooks';
 import type {SortingState} from '@tanstack/react-table';
 import {useMemo, useState} from 'react';
@@ -25,11 +25,11 @@ import {
 import {cadetColumns, employeeColumns, workerColumns} from './columns';
 import {FiltersBar} from './FiltersBar';
 
-const CATEGORY_OPTIONS = [
-    {value: 'cadets', label: 'Курсанты'},
-    {value: 'employees', label: 'Сотрудники'},
-    {value: 'workers', label: 'Работники'},
-];
+const CATEGORY_TITLES: Record<PersonnelCategory, string> = {
+    cadets: 'Курсанты',
+    employees: 'Сотрудники',
+    workers: 'Работники',
+};
 
 const DEFAULT_PAGE_SIZE = 50;
 
@@ -94,12 +94,12 @@ function WorkersTable({params, ...props}: TableProps) {
 }
 
 /**
- * Страница «Личный состав»: три категории (курсанты, сотрудники, работники) —
- * отдельные вкладки с таблицами `DataTable` (серверные фильтры, сортировка, пагинация).
+ * Страница категории личного состава: панель фильтров + таблица `DataTable`
+ * (серверные фильтры, сортировка, пагинация). Категория задаётся маршрутом —
+ * пунктами меню «Личный состав» → «Курсанты / Сотрудники / Работники».
  * Данные пока заводятся в админке, страница — только просмотр/поиск.
  */
-export function PersonnelPage() {
-    const [category, setCategory] = useState<PersonnelCategory>('cadets');
+function PersonnelPage({category}: {category: PersonnelCategory}) {
     const [filters, setFilters] = useState<PersonnelFilters>(EMPTY_FILTERS);
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
@@ -119,17 +119,6 @@ export function PersonnelPage() {
             ),
         [filters, search, page, pageSize, sorting],
     );
-
-    const handleCategoryChange = (value: string | null) => {
-        if (value === null || value === category) {
-            return;
-        }
-        setCategory(value as PersonnelCategory);
-        setFilters(EMPTY_FILTERS);
-        setPage(1);
-        setPageSize(DEFAULT_PAGE_SIZE);
-        setSorting([]);
-    };
 
     const handleFiltersChange = (next: PersonnelFilters) => {
         setFilters(next);
@@ -158,13 +147,7 @@ export function PersonnelPage() {
 
     return (
         <Stack gap="md">
-            <Title order={2}>Личный состав</Title>
-            <SegmentedControl
-                value={category}
-                onChange={handleCategoryChange}
-                data={CATEGORY_OPTIONS}
-                style={{alignSelf: 'flex-start'}}
-            />
+            <Title order={2}>{CATEGORY_TITLES[category]}</Title>
             <FiltersBar
                 category={category}
                 filters={filters}
@@ -177,4 +160,19 @@ export function PersonnelPage() {
             {category === 'workers' ? <WorkersTable {...tableProps}/> : null}
         </Stack>
     );
+}
+
+/** Страница «Личный состав → Курсанты» (пункт меню `personnel-cadets`). */
+export function PersonnelCadetsPage() {
+    return <PersonnelPage category="cadets"/>;
+}
+
+/** Страница «Личный состав → Сотрудники» (пункт меню `personnel-employees`). */
+export function PersonnelEmployeesPage() {
+    return <PersonnelPage category="employees"/>;
+}
+
+/** Страница «Личный состав → Работники» (пункт меню `personnel-workers`). */
+export function PersonnelWorkersPage() {
+    return <PersonnelPage category="workers"/>;
 }

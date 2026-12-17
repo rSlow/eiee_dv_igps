@@ -10,7 +10,16 @@ const ME = {
     is_superuser: false,
     roles: [{code: 'admin', name: 'Администратор'}],
     permissions: [],
-    pages: [{code: 'profile', title: 'Профиль', path: '/profile', icon: 'user', order: 10}],
+    pages: [
+        {
+            code: 'profile',
+            title: 'Профиль',
+            path: '/profile',
+            icon: 'user',
+            order: 10,
+            group: '',
+        },
+    ],
 };
 
 function jsonResponse(body: unknown, status = 200): Response {

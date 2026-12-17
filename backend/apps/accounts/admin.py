@@ -96,9 +96,9 @@ class PermissionAdmin(admin.ModelAdmin):
 
 @admin.register(Page)
 class PageAdmin(admin.ModelAdmin):
-    list_display = ("code", "title", "path", "order", "is_active")
-    list_filter = ("is_active",)
-    search_fields = ("code", "title", "path")
+    list_display = ("code", "title", "path", "group", "order", "is_active")
+    list_filter = ("is_active", "group")
+    search_fields = ("code", "title", "path", "group")
 
 
 @admin.register(ApiToken)

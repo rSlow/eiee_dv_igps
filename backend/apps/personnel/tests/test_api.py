@@ -72,7 +72,7 @@ def test_cadets_list_returns_page_meta_and_fields(client, admin_headers):
     ]
     ivanov = items[0]
     assert ivanov["rank"] == Rank.SERGEANT
-    assert ivanov["rank_display"] == "Сержант"
+    assert ivanov["rank_display"] == "сержант вн. сл."
     assert ivanov["personnel_number"] == "Л-001"
     assert ivanov["birth_date"] == "2005-01-02"
     assert ivanov["gender_display"] == "Мужской"
@@ -161,7 +161,7 @@ def test_employees_list_filters_and_fields(client, admin_headers):
     assert body["meta"]["total"] == 2
     items = {item["full_name"]: item for item in body["items"]}
     sidorov = items["Сидоров Сидор Сидорович"]
-    assert sidorov["rank_display"] == "Майор"
+    assert sidorov["rank_display"] == "майор вн. сл."
     assert sidorov["position"] == "Начальник"
 
     by_rank = client.get(EMPLOYEES_URL, {"rank": Rank.LIEUTENANT}, headers=admin_headers)
@@ -227,7 +227,7 @@ def test_options_returns_dictionaries_for_filters(client, admin_headers):
     assert [item["value"] for item in body["genders"]] == list(Gender.values)
     assert body["genders"][0] == {"value": "male", "label": "Мужской"}
     assert len(body["ranks"]) == len(Rank.choices)
-    assert {"value": Rank.CAPTAIN, "label": "Капитан"} in body["ranks"]
+    assert {"value": Rank.CAPTAIN, "label": "капитан вн. сл."} in body["ranks"]
     assert [item["value"] for item in body["courses"]] == list(Course.values)
     assert body["courses"][0] == {"value": 1, "label": "1 курс"}
     assert [group["name"] for group in body["groups"]] == ["Т-11", "Т-21"]

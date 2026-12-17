@@ -383,6 +383,8 @@ export interface components {
             icon: string;
             /** Order */
             order: number;
+            /** Group */
+            group: string;
         };
         /** RoleOut */
         RoleOut: {

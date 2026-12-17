@@ -36,7 +36,7 @@ def test_cadet_combines_person_and_uniformed_fields():
     cadet.refresh_from_db()
     assert cadet.full_name == "Иванов Иван Иванович"
     assert cadet.group_id == group.pk
-    assert cadet.get_rank_display() == "Лейтенант"
+    assert cadet.get_rank_display() == "лейтенант вн. сл."
     assert cadet.passport_series == "0800"
     assert cadet.birth_date is not None
     assert str(cadet) == cadet.full_name
@@ -63,7 +63,7 @@ def test_employee_has_uniformed_and_appointment_fields():
     )
 
     employee.refresh_from_db()
-    assert employee.get_rank_display() == "Капитан"
+    assert employee.get_rank_display() == "капитан вн. сл."
     assert employee.personnel_number == "Л-100"
     assert employee.appointment_order_number == "№ 15"
     assert employee.appointment_order_date is None

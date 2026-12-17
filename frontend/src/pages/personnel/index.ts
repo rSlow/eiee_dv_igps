@@ -1,1 +1,5 @@
-export {PersonnelPage} from './ui/PersonnelPage';
+export {
+    PersonnelCadetsPage,
+    PersonnelEmployeesPage,
+    PersonnelWorkersPage,
+} from './ui/PersonnelPage';
