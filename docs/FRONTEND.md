@@ -21,6 +21,10 @@ npm run lint       # eslint .
 npm run gen:api    # openapi-typescript docs/api/openapi.json → src/shared/types/api.d.ts
 ```
 
+> ⚠️ В терминале агента лимит 30 с на вызов, а `npm test && npm run lint` (и с `build`)
+> дольше — запускать **в фоне с логом** и читать файл, либо отдельными вызовами:
+> `cd frontend && cmd /c "start /b npm test > %TEMP%\fe.log 2>&1"` → подождать → `type %TEMP%\fe.log`.
+
 ## Структура (FSD) и алиасы
 
 Алиасы в `vite.config.ts` + `tsconfig.app.json`/`tsconfig.json`: `@` → `src`,

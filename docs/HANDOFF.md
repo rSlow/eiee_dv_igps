@@ -57,7 +57,11 @@
 - тесты бэка: `cd backend && .venv\Scripts\python.exe -X utf8 -m pytest --reuse-db`
   (`--create-db` после смены миграций)
 - линтер бэка: `cd backend && .venv\Scripts\ruff.exe check .`
-- фронт: `cd frontend && npm test` (vitest), `npm run lint`, `npm run build`
+- фронт: `cd frontend && npm test` (vitest), `npm run lint`, `npm run build`.
+  ⚠️ Лимит инструмента — 30 с на вызов, поэтому связка `npm test && npm run lint`
+  (и с `npm run build`) не укладывается: запускать **в фоне с логом**
+  (`cd frontend && cmd /c "start /b npm test > %TEMP%\fe.log 2>&1"`, подождать,
+  затем `type %TEMP%\fe.log`) или отдельными вызовами
 - схема → типы: `make openapi` (на Windows без make:
   `cd backend && .venv\Scripts\python.exe -X utf8 manage.py export_openapi_schema
   --api config.api.api --output ../docs/api/openapi.json --indent 2`),
