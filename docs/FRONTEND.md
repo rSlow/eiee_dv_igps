@@ -117,6 +117,11 @@ src/
   слоты `AppShell.Header/Navbar/Main`; `Burger` + `useDisclosure()` для мобильного меню.
 - Полиморфный `component`: у `NavLink`/`Menu.Item`/`Button` работает
   `component={Link} to="..."`; у `Title` `to` не типизируется (используем `<Title><Link/></Title>`).
+- ⚠️ `Menu`/`Popover` в шапке `AppShell` на мобильных — обязателен `hideDetached={false}`.
+  Иначе после закрытия и повторного открытия Floating UI `hide()` возвращает
+  `referenceHidden: true` (кнопка в `AppShell.Header` с `transform`) и Mantine вешает на
+  дропдаун `display: none`: меню в DOM есть (`aria-expanded="true"`), но не отображается.
+  Воспроизводится тачем (Playwright + Edge в мобильной эмуляции), в jsdom не ловится.
 - Тема: `createTheme({primaryColor, defaultRadius, fontFamily, headings})`.
 - CSS-переменные Mantine доступны как `var(--mantine-color-...)`; PostCSS-пресет даёт
   `rem()`, `light-dark()` и брейкпоинты (`mantine-breakpoint-*`) в CSS-модулях.

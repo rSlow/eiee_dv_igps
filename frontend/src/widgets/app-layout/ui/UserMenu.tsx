@@ -28,7 +28,9 @@ export function UserMenu() {
     const displayName = me.full_name || me.username;
 
     return (
-        <Menu position="bottom-end" withArrow>
+        // hideDetached={false}: на мобильных после переоткрытия Floating UI `hide()`
+        // считал кнопку-референс скрытой и вешал на меню display: none (меню не появлялось)
+        <Menu position="bottom-end" withArrow hideDetached={false}>
             <Menu.Target>
                 <UnstyledButton aria-label="Меню пользователя">
                     <Group gap="xs" wrap="nowrap">
