@@ -103,3 +103,19 @@
   Решено `hideDetached={false}` у `Menu` в `UserMenu` (проверено Playwright/Edge, тач-эмуляция).
 - Заголовок в шапке на узких экранах обрезается многоточием (`minWidth: 0; flex: 1` у левой
   группы, `nowrap + ellipsis` у `Title`) — больше не вылезает из 56px шапки.
+
+## 17.12.2026 — тёмная тема и версия для слабовидящих (фронт)
+
+- `app/providers/colorScheme.ts` — `localStorageColorSchemeManager` с ключом
+  `eiee.color-scheme`, `defaultColorScheme="auto"`; inline-скрипт в `index.html`
+  применяет тему до загрузки бандла.
+- `features/color-scheme/ColorSchemeToggle` — переключатель темы в шапке.
+- `features/accessibility` — `a11yStore` (zustand persist, `eiee.a11y`: enabled,
+  fontSize normal|large|xlarge, contrast bw|wb), `A11ySync` (атрибуты `data-a11y*`
+  на `<html>`), `AccessibilityToggle` (Popover в шапке).
+- `styles/a11y.css` — масштаб шрифта (112.5%/125%) и контрастные схемы через
+  переопределение корневых переменных Mantine; в a11y-режиме `forceColorScheme`
+  в `AppProviders` (bw→light, wb→dark), переключатель темы скрывается.
+- Тесты: +8 vitest (итого 35); браузерная проверка Edge/playwright-core — 18/18
+  (десктоп + мобильная эмуляция 390×844, сохранение после перезагрузки).
+

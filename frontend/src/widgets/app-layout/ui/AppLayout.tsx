@@ -2,6 +2,9 @@ import {AppShell, Burger, Group, Title} from '@mantine/core';
 import {useDisclosure} from '@mantine/hooks';
 import {Link, Outlet} from 'react-router-dom';
 
+import {AccessibilityToggle, useA11yStore} from '@features/accessibility';
+import {ColorSchemeToggle} from '@features/color-scheme';
+
 import {AppNavbar} from './AppNavbar';
 import {UserMenu} from './UserMenu';
 
@@ -11,6 +14,8 @@ import {UserMenu} from './UserMenu';
  */
 export function AppLayout() {
     const [mobileOpened, {toggle: toggleMobile, close: closeMobile}] = useDisclosure();
+    // в версии для слабовидящих тему задаёт контраст режима — переключатель темы скрыт
+    const a11yEnabled = useA11yStore((state) => state.enabled);
 
     return (
         <AppShell
@@ -44,7 +49,11 @@ export function AppLayout() {
                             </Link>
                         </Title>
                     </Group>
-                    <UserMenu/>
+                    <Group gap="xs" wrap="nowrap">
+                        {a11yEnabled ? null : <ColorSchemeToggle/>}
+                        <AccessibilityToggle/>
+                        <UserMenu/>
+                    </Group>
                 </Group>
             </AppShell.Header>
 

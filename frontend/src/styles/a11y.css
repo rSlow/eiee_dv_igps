@@ -1,0 +1,66 @@
+/* Версия для слабовидящих.
+   Атрибуты data-a11y* на <html> выставляет A11ySync (features/accessibility).
+   Контрастная схема совпадает с принудительной схемой Mantine (bw → light,
+   wb → dark — см. AppProviders), поэтому переопределяем только корневые
+   переменные: фон, текст, границы, ссылки и основной цвет. */
+
+/* Масштаб шрифта: размеры Mantine заданы в rem, поэтому растёт всё пропорционально. */
+html[data-a11y='on'][data-a11y-font='large'] {
+    font-size: 112.5%;
+}
+
+html[data-a11y='on'][data-a11y-font='xlarge'] {
+    font-size: 125%;
+}
+
+/* Чёрным по белому: максимальный контраст текста, границ и ссылок. */
+html[data-a11y='on'][data-a11y-contrast='bw'] {
+    --mantine-color-body: #ffffff;
+    --mantine-color-text: #000000;
+    --mantine-color-bright: #000000;
+    --mantine-color-dimmed: #262626;
+    --mantine-color-placeholder: #4d4d4d;
+    --mantine-color-anchor: #0000cc;
+    --mantine-color-default: #ffffff;
+    --mantine-color-default-hover: #e6e6e6;
+    --mantine-color-default-color: #000000;
+    --mantine-color-default-border: #000000;
+    --mantine-color-gray-0: #f2f2f2;
+    --mantine-color-gray-1: #e0e0e0;
+    --mantine-color-gray-2: #bfbfbf;
+    --mantine-color-gray-3: #000000;
+    --mantine-primary-color-filled: #0b3d91;
+    --mantine-primary-color-filled-hover: #062a6b;
+    --mantine-primary-color-light: #e8eeff;
+    --mantine-primary-color-light-hover: #d6e0ff;
+    --mantine-primary-color-light-color: #0b3d91;
+}
+
+/* Белым по чёрному. */
+html[data-a11y='on'][data-a11y-contrast='wb'] {
+    --mantine-color-body: #000000;
+    --mantine-color-text: #ffffff;
+    --mantine-color-bright: #ffffff;
+    --mantine-color-dimmed: #d9d9d9;
+    --mantine-color-placeholder: #b3b3b3;
+    --mantine-color-anchor: #ffd60a;
+    --mantine-color-default: #000000;
+    --mantine-color-default-hover: #2b2b2b;
+    --mantine-color-default-color: #ffffff;
+    --mantine-color-default-border: #ffffff;
+    --mantine-color-dark-0: #ffffff;
+    --mantine-color-dark-4: #ffffff;
+    --mantine-color-dark-5: #2b2b2b;
+    --mantine-color-dark-6: #141414;
+    --mantine-color-dark-7: #000000;
+    --mantine-primary-color-filled: #0a58ca;
+    --mantine-primary-color-filled-hover: #0846a1;
+    --mantine-primary-color-light: #10233f;
+    --mantine-primary-color-light-hover: #16315a;
+    --mantine-primary-color-light-color: #cfe3ff;
+}
+
+/* Ссылки подчёркиваем: смысл ссылки не должен передаваться только цветом. */
+html[data-a11y='on'] a {
+    text-decoration: underline;
+}

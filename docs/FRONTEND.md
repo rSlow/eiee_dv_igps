@@ -32,17 +32,21 @@ src/
   main.tsx                     стили Mantine → index.css → <App/>
   app/App.tsx                  AppProviders + AppRouter
   app/providers/               AppProviders (QueryClient, MantineProvider, DatesProvider ru,
-                               ModalsProvider, Notifications), theme.ts, queryClient.ts
+                               ModalsProvider, Notifications), theme.ts, colorScheme.ts
+                               (менеджер цветовой схемы → localStorage), queryClient.ts
   app/router/                  pagesRegistry.tsx, AppRoutes.tsx (useRoutes), RequireAuth.tsx, AppRouter.tsx
   widgets/app-layout/          AppLayout (AppShell) + AppNavbar (меню из me.pages) + UserMenu
   pages/                       login, profile, forbidden, not-found, personnel/stroevki/journal/tests/testing (заглушки)
   features/login/              LoginForm (RHF+zod), schema.ts, useLogin
   features/logout/             useLogout, LogoutButton
+  features/color-scheme/       ColorSchemeToggle — светлая/тёмная тема в шапке
+  features/accessibility/      A11ySync, AccessibilityToggle, a11yStore — версия для слабовидящих
   entities/session/            useMe (api/me.ts), hasPermission/hasPage/sortedPages/firstPagePath/formatRoles
   shared/api/                  client.ts (apiClient, $api), tokens.ts, refresh.ts,
                                authMiddleware.ts, errors.ts, index.ts
   shared/lib/                  ordering.ts (SortingState ↔ строка ordering API), icons.tsx (Page.icon → Tabler)
   shared/ui/                   DataTable/ (DataTable + dataTableFeatures + tests), FullScreenLoader, PagePlaceholder
+  styles/a11y.css              версия для слабовидящих: масштаб шрифта и контрастные схемы
   test/setup.ts                jest-dom, cleanup, полифиллы matchMedia/ResizeObserver
 ```
 
@@ -101,6 +105,32 @@ src/
   `sync_rbac` (и выдать страницу роли в админке) → модуль `src/pages/<name>/index.ts`
   с компонентом → запись в `pagesRegistry` (`path`, `load`, при необходимости `prefetch`
   и `permissions`).
+
+## Тема и версия для слабовидящих
+
+- Цветовая схема — штатный менеджер Mantine `localStorageColorSchemeManager` с ключом
+  `eiee.color-scheme` (`app/providers/colorScheme.ts`), `defaultColorScheme="auto"` (по
+  умолчанию — как в системе). В `index.html` есть inline-скрипт, читающий тот же ключ и
+  выставляющий `data-mantine-color-scheme` до загрузки бандла (без вспышки светлой темы).
+  Переключатель — `features/color-scheme/ColorSchemeToggle` (ActionIcon в шапке,
+  `aria-label` меняется: «Включить тёмную/светлую тему»).
+- Версия для слабовидящих — `features/accessibility`:
+  - `a11yStore` (zustand persist, ключ `eiee.a11y`): `enabled`, `fontSize`
+    (`normal|large|xlarge`), `contrast` (`bw` — чёрным по белому, `wb` — белым по чёрному);
+  - `A11ySync` (рендерится в `AppProviders`) в `useLayoutEffect` переносит настройки на
+    `<html>` атрибутами `data-a11y="on"`, `data-a11y-font`, `data-a11y-contrast`;
+  - `styles/a11y.css` (импорт в `main.tsx` после `index.css`): масштаб шрифта через
+    `font-size` у `<html>` (112.5% / 125% — размеры Mantine в rem, растёт всё
+    пропорционально) и переопределение корневых переменных Mantine (`--mantine-color-*`,
+    палитр `gray-*`/`dark-*`, `--mantine-primary-color-*`): наш селектор
+    `html[data-a11y='on'][data-a11y-contrast='...']` специфичнее `:root[data-mantine-color-scheme]`;
+  - контраст задаёт цветовую схему Mantine: `AppProviders` передаёт `forceColorScheme`
+    (bw → `light`, wb → `dark`); пока режим включён, переключатель темы в шапке скрыт
+    (`AppLayout`) — при `forceColorScheme` `setColorScheme` становится no-op;
+  - панель настроек — `AccessibilityToggle`: `Popover` в шапке (как и `Menu`, обязателен
+    `hideDetached={false}`), внутри `Switch` + два `SegmentedControl`.
+- Проверено в Edge (playwright-core, мобильная эмуляция 390×844): оба переключателя,
+  сохранение после перезагрузки, отсутствие горизонтальной прокрутки.
 
 ## Грабли и особенности библиотек
 
