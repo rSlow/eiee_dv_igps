@@ -15,7 +15,7 @@ from apps.core.errors import APIError
 
 from .auth import LoginRateThrottle
 from .models import ApiToken
-from .services import get_user_access
+from .services import find_user_by_login, get_user_access
 from .tokens import issue_token
 
 router = Router(tags=["Авторизация"])
@@ -25,8 +25,20 @@ router = Router(tags=["Авторизация"])
 
 
 class LoginIn(Schema):
-    username: str = Field(..., min_length=1, max_length=150)
+    """Данные для входа: e-mail или телефон и пароль."""
+
+    login: str = Field(
+        ..., min_length=1, max_length=150, description="E-mail или телефон (+7XXXXXXXXXX)"
+    )
     password: str = Field(..., min_length=1)
+
+    @field_validator("login")
+    @classmethod
+    def _strip_login(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Укажите e-mail или телефон")
+        return value
 
 
 class TokenPairOut(Schema):
@@ -64,6 +76,7 @@ class MeOut(Schema):
     username: str
     full_name: str
     email: str
+    phone: str | None = None
     is_superuser: bool
     roles: list[RoleOut]
     permissions: list[str]
@@ -122,15 +135,27 @@ def _invalid_refresh_error() -> APIError:
     return APIError("invalid_refresh_token", "Токен недействителен или истёк", status_code=401)
 
 
+def _invalid_credentials_error() -> APIError:
+    return APIError(
+        "invalid_credentials", "Неверный e-mail, телефон или пароль", status_code=401
+    )
+
+
 # ---------- ручки ----------
 
 
 @router.post("/login", response=TokenPairOut, auth=None, throttle=LoginRateThrottle())
 def login(request, payload: LoginIn):
-    """Вход по логину и паролю. Возвращает пару JWT (access + refresh)."""
-    user = authenticate(request, username=payload.username, password=payload.password)
-    if user is None or not user.is_active:
-        raise APIError("invalid_credentials", "Неверный логин или пароль", status_code=401)
+    """Вход по e-mail или телефону и паролю. Возвращает пару JWT (access + refresh)."""
+    user = find_user_by_login(payload.login)
+    if user is None:
+        # выравниваем время ответа: иначе по скорости видно, есть ли такой e-mail/телефон
+        get_user_model()().set_password(payload.password)
+        raise _invalid_credentials_error()
+
+    user = authenticate(request, username=user.username, password=payload.password)
+    if user is None:
+        raise _invalid_credentials_error()
 
     update_last_login(None, user)
     return _issue_pair(user)
@@ -173,6 +198,7 @@ def me(request):
         "username": user.username,
         "full_name": user.full_name,
         "email": user.email,
+        "phone": user.phone,
         "is_superuser": user.is_superuser,
         "roles": access["roles"],
         "permissions": access["permissions"],

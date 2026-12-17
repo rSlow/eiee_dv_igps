@@ -16,7 +16,7 @@ def login(client):
     def _login(user, password=DEFAULT_PASSWORD):
         response = client.post(
             "/api/auth/login",
-            data={"username": user.username, "password": password},
+            data={"login": user.email, "password": password},
             content_type="application/json",
         )
         assert response.status_code == 200, response.content

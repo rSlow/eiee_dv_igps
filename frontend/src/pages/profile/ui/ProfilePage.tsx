@@ -34,6 +34,7 @@ export function ProfilePage() {
                         <Text size="sm" c="dimmed">
                             Логин: {me.username}
                             {me.email ? ` · ${me.email}` : ''}
+                            {me.phone ? ` · ${me.phone}` : ''}
                         </Text>
                     </Stack>
                     <LogoutButton/>

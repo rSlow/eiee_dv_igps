@@ -119,3 +119,23 @@
 - Тесты: +8 vitest (итого 35); браузерная проверка Edge/playwright-core — 18/18
   (десктоп + мобильная эмуляция 390×844, сохранение после перезагрузки).
 
+## 17.12.2026 — вход по e-mail и телефону (бэк + фронт)
+
+- Согласовано: вход по логину убираем — только e-mail или телефон; e-mail обязателен,
+  телефон — по желанию.
+- `apps/accounts/phone.py` — `normalize_phone` (`+7 (999) 123-45-67`, `8 999…`,
+  `9991234567` → `+79991234567`; буквы/мусор — `InvalidPhoneError`);
+  `apps/accounts/fields.py` — `PhoneField` (нормализация в `to_python` и `pre_save`,
+  пустое → NULL).
+- `User`: `email` обязателен и уникален (нижний регистр в `clean()/save()`),
+  `phone` — `PhoneField(null, blank, unique)`. Миграция `0002` + data-шаг
+  нормализации существующих e-mail.
+- `POST /api/auth/login`: `{login, password}`, `login` — e-mail или телефон
+  (`find_user_by_login` в `services.py`); единый 401 `invalid_credentials`
+  с выравниванием времени ответа; `/api/auth/me` отдаёт `phone`.
+- Админка: `phone` рядом с e-mail (fieldsets, list_display, search, add_fieldsets).
+- Фронт: форма входа — поле «E-mail или телефон», `loginSchema` с trim, payload
+  `{login, password}`; профиль показывает телефон; типы из обновлённой схемы.
+- Тесты: pytest 78 (+20), vitest 37 (+2); браузерная проверка формы входа в Edge — 5/5.
+
+

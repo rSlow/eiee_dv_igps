@@ -13,7 +13,9 @@
 
 ### Авторизация и права
 
-- Вход: `POST /api/auth/login` (`{"username","password"}`) → `{access, refresh}`;
+- Вход: `POST /api/auth/login` (`{"login","password"}`, где `login` — e-mail или
+  телефон в любом написании: `+7 (999) 123-45-67`, `8 999 123 45 67`, `9991234567`;
+  вход по логину не используется) → `{access, refresh}`;
   обновление — `POST /api/auth/refresh` (ротация, старый refresh в blacklist),
   выход — `POST /api/auth/logout`. Токен передаётся в заголовке
   `Authorization: Bearer <access>`.

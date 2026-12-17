@@ -4,7 +4,7 @@ import {ME_QUERY_KEY} from '@entities/session';
 import {$api, setTokens} from '@shared/api';
 
 /**
- * Вход по логину и паролю (`POST /api/auth/login`).
+ * Вход по e-mail или телефону и паролю (`POST /api/auth/login`).
  * При успехе сохраняет пару токенов и перезапрашивает профиль.
  */
 export function useLogin() {
@@ -12,7 +12,7 @@ export function useLogin() {
     const mutation = $api.useMutation('post', '/api/auth/login');
 
     const login = (
-        body: {username: string; password: string},
+        body: {login: string; password: string},
         options?: {onSuccess?: () => void},
     ) => {
         mutation.mutate(

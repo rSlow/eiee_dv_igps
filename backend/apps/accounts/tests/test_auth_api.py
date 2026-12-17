@@ -13,7 +13,7 @@ LOGIN_URL = "/api/auth/login"
 
 
 def _login_payload(user, password=DEFAULT_PASSWORD):
-    return {"username": user.username, "password": password}
+    return {"login": user.email, "password": password}
 
 
 @pytest.mark.django_db
@@ -58,6 +58,77 @@ def test_login_inactive_user_rejected(client, user):
 
     response = client.post(
         LOGIN_URL, data=_login_payload(user), content_type="application/json"
+    )
+
+    assert response.status_code == 401
+    assert response.json()["code"] == "invalid_credentials"
+
+
+@pytest.mark.django_db
+def test_login_by_email_ignores_case_and_spaces(client, user):
+    response = client.post(
+        LOGIN_URL,
+        data={"login": f"  {user.email.upper()}  ", "password": DEFAULT_PASSWORD},
+        content_type="application/json",
+    )
+
+    assert response.status_code == 200
+    assert set(response.json()) == {"access", "refresh"}
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("phone_input", ["+7 (999) 123-45-67", "8 999 123 45 67", "9991234567"])
+def test_login_by_phone_in_any_format(client, phone_input):
+    user = UserFactory(phone="+79991234567")
+
+    response = client.post(
+        LOGIN_URL,
+        data={"login": phone_input, "password": DEFAULT_PASSWORD},
+        content_type="application/json",
+    )
+
+    assert response.status_code == 200
+    assert set(response.json()) == {"access", "refresh"}
+    assert user.phone == "+79991234567"
+
+
+@pytest.mark.django_db
+def test_login_by_username_is_not_allowed(client, user):
+    response = client.post(
+        LOGIN_URL,
+        data={"login": user.username, "password": DEFAULT_PASSWORD},
+        content_type="application/json",
+    )
+
+    assert response.status_code == 401
+    assert response.json()["code"] == "invalid_credentials"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "identifier", ["nobody@example.com", "not-a-phone", "+70000000000", "12345"]
+)
+def test_login_unknown_identifier_returns_unified_error(client, identifier):
+    response = client.post(
+        LOGIN_URL,
+        data={"login": identifier, "password": "whatever"},
+        content_type="application/json",
+    )
+
+    assert response.status_code == 401
+    body = response.json()
+    assert set(body) == {"code", "message", "details"}
+    assert body["code"] == "invalid_credentials"
+
+
+@pytest.mark.django_db
+def test_login_wrong_password_for_phone(client):
+    UserFactory(phone="+79991234567")
+
+    response = client.post(
+        LOGIN_URL,
+        data={"login": "+7 (999) 123-45-67", "password": "wrong-password"},
+        content_type="application/json",
     )
 
     assert response.status_code == 401
@@ -111,6 +182,16 @@ def test_me_returns_roles_permissions_and_pages(client, user, login):
     assert body["roles"] == [{"code": "teacher", "name": role.name}]
     assert body["permissions"] == [Perm.STROEVKI_CREATE]
     assert [page["code"] for page in body["pages"]] == [Pages.STROEVKI]
+
+
+@pytest.mark.django_db
+def test_me_returns_phone(client, login):
+    user = UserFactory(phone="8 999 123-45-67")
+
+    response = client.get("/api/auth/me", headers=login(user))
+
+    assert response.status_code == 200
+    assert response.json()["phone"] == "+79991234567"
 
 
 @pytest.mark.django_db

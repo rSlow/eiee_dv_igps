@@ -20,7 +20,7 @@ export function LoginForm({onSuccess}: LoginFormProps) {
         handleSubmit,
         formState: {errors},
     } = useForm<LoginFormValues>({
-        defaultValues: {username: '', password: ''},
+        defaultValues: {login: '', password: ''},
         resolver: zodResolver(loginSchema),
     });
 
@@ -38,17 +38,17 @@ export function LoginForm({onSuccess}: LoginFormProps) {
                 ) : null}
 
                 <Controller
-                    name="username"
+                    name="login"
                     control={control}
                     render={({field}) => (
                         <TextInput
                             {...field}
-                            label="Логин"
-                            placeholder="Введите логин"
+                            label="E-mail или телефон"
+                            placeholder="ivanov@example.ru или +7 999 123-45-67"
                             autoComplete="username"
                             autoFocus
                             required
-                            error={errors.username?.message}
+                            error={errors.login?.message}
                         />
                     )}
                 />

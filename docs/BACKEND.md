@@ -66,10 +66,17 @@ backend/
 ## Авторизация и RBAC (`apps/accounts`)
 
 - `User(AbstractUser)` + `patronymic`, свойство `full_name`; `AUTH_USER_MODEL = "accounts.User"`.
+  `email` — обязателен и уникален, хранится в нижнем регистре (`normalize_email` в `clean()/save()`
+  модели); `phone` — `PhoneField` (`apps/accounts/fields.py`), необязателен, нормализуется
+  к `+7XXXXXXXXXX` (`apps/accounts/phone.py`, `normalize_phone`) и уникален (NULL — пустой).
+  `username` — внутренний идентификатор (админка, `issue_api_token`), **для входа не используется**.
 - `AppAuth(HttpBearer)`: `token.count(".") == 2` → JWT (`ninja_jwt`), иначе — API-токен
   (`ApiToken`, sha256-хеш в `key_hash`, префикс для показа, `expires_at=None` — постоянный,
   `revoked_at`, M2M `permissions` сужает права пользователя). `request.user` +
   `request.api_token`. `last_used_at`/IP пишутся не чаще раза в 5 минут (cache.add).
+- Вход: `POST /api/auth/login` (`{login, password}`), `login` — e-mail или телефон
+  (резолвер `find_user_by_login` в `services.py`); ответ 401 `invalid_credentials` единый
+  для «не найден» и «неверный пароль» (время ответа выравнивается хешированием пароля).
 - JWT: access 30 мин / refresh 14 дней (`JWT_ACCESS_MINUTES`/`JWT_REFRESH_DAYS`);
   `/api/auth/refresh` ротирует пару и blacklist'ит старый refresh; `/api/auth/logout`
   blacklist'ит переданный refresh. Логин троттлится `LoginRateThrottle` (scope `login`).
@@ -79,7 +86,7 @@ backend/
 - Кеш доступов — по «эпохе RBAC» (`accounts:rbac:epoch` в cache, TTL 300 с); сигналы
   (`signals.py`) меняют эпоху при изменении ролей/прав/страниц/пользователей.
   Поэтому после правок RBAC в БД напрямую — `bump_rbac_epoch()` или перезапуск.
-- `/api/auth/me` → `{id, username, full_name, email, is_superuser, roles, permissions, pages}`;
+- `/api/auth/me` → `{id, username, full_name, email, phone, is_superuser, roles, permissions, pages}`;
   `pages` (code/title/path/icon/order) — источник меню и маршрутов фронта.
 - Команды: `manage.py sync_rbac`; `manage.py issue_api_token <логин> [--name] [--days]
   [--permission <код>]` (сырой токен печатается один раз).

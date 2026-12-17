@@ -23,7 +23,7 @@
             }
           }
         },
-        "description": "Вход по логину и паролю. Возвращает пару JWT (access + refresh).",
+        "description": "Вход по e-mail или телефону и паролю. Возвращает пару JWT (access + refresh).",
         "tags": [
           "Авторизация"
         ],
@@ -266,11 +266,13 @@
         "type": "object"
       },
       "LoginIn": {
+        "description": "Данные для входа: e-mail или телефон и пароль.",
         "properties": {
-          "username": {
+          "login": {
+            "description": "E-mail или телефон (+7XXXXXXXXXX)",
             "maxLength": 150,
             "minLength": 1,
-            "title": "Username",
+            "title": "Login",
             "type": "string"
           },
           "password": {
@@ -280,7 +282,7 @@
           }
         },
         "required": [
-          "username",
+          "login",
           "password"
         ],
         "title": "LoginIn",
@@ -340,6 +342,17 @@
           "email": {
             "title": "Email",
             "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
           },
           "is_superuser": {
             "title": "Is Superuser",

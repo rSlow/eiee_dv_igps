@@ -67,7 +67,9 @@ src/
 - `entities/session/api/me.ts` — `useMe()`: `$api.useQuery('get', '/api/auth/me', {}, {enabled:
   isAuthenticated, retry: false})`; `ME_QUERY_KEY = ['get', '/api/auth/me']` для инвалидации.
 - `features/login/useLogin.ts` — `$api.useMutation('post', '/api/auth/login')`; в `mutate`-колбэке
-  `setTokens(pair)` + `invalidateQueries(ME_QUERY_KEY)`.
+  `setTokens(pair)` + `invalidateQueries(ME_QUERY_KEY)`. Тело запроса — `{login, password}`,
+  `login` — e-mail или телефон (логин для входа не используется); `loginSchema` обрезает
+  пробелы, поле формы подписано «E-mail или телефон».
 - `features/logout/useLogout.ts` — **не** через `mutate`: сначала `clearTokens()` +
   `queryClient.clear()`, затем best-effort `apiClient.POST('/api/auth/logout', {body: {refresh},
   headers: {Authorization: ...}})` (токен уже очищен, поэтому заголовок явный). Причина

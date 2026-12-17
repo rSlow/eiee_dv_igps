@@ -1,6 +1,9 @@
 """Тесты моделей и расчёта доступов (apps.accounts)."""
 from datetime import timedelta
 
+import pytest
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.accounts.models import UserRole
@@ -17,6 +20,75 @@ def test_full_name_joins_parts(db):
 
     assert user.full_name == "Иванов Иван Иванович"
     assert user.get_full_name() == "Иванов Иван Иванович"
+
+
+def test_email_is_lowercased_and_stripped(db):
+    user = UserFactory(email="  Ivan.Petrov@Example.COM ")
+
+    user.refresh_from_db()
+    assert user.email == "ivan.petrov@example.com"
+
+
+def test_email_is_required(db):
+    user = UserFactory.build(email="")
+
+    with pytest.raises(ValidationError) as exc_info:
+        user.full_clean()
+
+    assert "email" in exc_info.value.message_dict
+
+
+def test_email_is_unique_case_insensitive(db):
+    UserFactory(email="dup@example.com")
+
+    with pytest.raises(IntegrityError), transaction.atomic():
+        UserFactory(email="DUP@example.com")
+
+
+def test_phone_is_normalized_on_save(db):
+    user = UserFactory(phone="8 (999) 123-45-67")
+
+    user.refresh_from_db()
+    assert user.phone == "+79991234567"
+
+
+def test_empty_phone_is_stored_as_null(db):
+    user = UserFactory(phone="")
+
+    user.refresh_from_db()
+    assert user.phone is None
+
+
+def test_phone_is_unique(db):
+    UserFactory(phone="+79990000001")
+
+    with pytest.raises(IntegrityError), transaction.atomic():
+        UserFactory(phone="8 999 000-00-01")
+
+
+def test_users_without_phone_do_not_conflict(db):
+    first = UserFactory()
+    second = UserFactory()
+
+    assert first.phone is None
+    assert second.phone is None
+
+
+def test_invalid_phone_fails_validation(db):
+    user = UserFactory.build(phone="not-a-phone")
+
+    with pytest.raises(ValidationError) as exc_info:
+        user.full_clean()
+
+    assert "phone" in exc_info.value.message_dict
+
+
+def test_phone_validation_normalizes_value(db):
+    user = UserFactory.build(phone="8 (999) 123-45-67")
+
+    user.full_clean()
+
+    assert user.phone == "+79991234567"
 
 
 def test_full_name_skips_empty_parts(db):

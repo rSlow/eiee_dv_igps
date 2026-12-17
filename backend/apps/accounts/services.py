@@ -5,9 +5,10 @@ from django.core.cache import cache
 
 from apps.core.errors import APIError
 
-from .models import Page, Permission, Role, UserRole
+from .models import Page, Permission, Role, User, UserRole
 from .pages import PAGES
 from .permissions import PERMISSIONS
+from .phone import InvalidPhoneError, normalize_phone
 
 # Ключ «эпохи» RBAC: при любом изменении ролей/прав/страниц увеличивается,
 # и все закешированные доступы разом становятся неактуальными.
@@ -169,3 +170,23 @@ def require_permission(request, code: str) -> None:
     """Проверяет наличие права у запроса, иначе — 403 в едином формате ошибок."""
     if code not in get_request_permissions(request):
         raise APIError("permission_denied", "Недостаточно прав", status_code=403)
+
+
+def find_user_by_login(identifier: str) -> User | None:
+    """Пользователь по e-mail или телефону (логин для входа не используется).
+
+    Возвращает None, если идентификатор не похож ни на e-mail, ни на телефон
+    или не найден.
+    """
+    identifier = (identifier or "").strip()
+    if not identifier:
+        return None
+
+    if "@" in identifier:
+        return User.objects.filter(email__iexact=identifier).first()
+
+    try:
+        phone = normalize_phone(identifier)
+    except InvalidPhoneError:
+        return None
+    return User.objects.filter(phone=phone).first()

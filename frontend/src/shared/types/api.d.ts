@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * Login
-         * @description Вход по логину и паролю. Возвращает пару JWT (access + refresh).
+         * @description Вход по e-mail или телефону и паролю. Возвращает пару JWT (access + refresh).
          */
         post: operations["apps_accounts_api_login"];
         delete?: never;
@@ -139,10 +139,16 @@ export interface components {
             /** Refresh */
             refresh: string;
         };
-        /** LoginIn */
+        /**
+         * LoginIn
+         * @description Данные для входа: e-mail или телефон и пароль.
+         */
         LoginIn: {
-            /** Username */
-            username: string;
+            /**
+             * Login
+             * @description E-mail или телефон (+7XXXXXXXXXX)
+             */
+            login: string;
             /** Password */
             password: string;
         };
@@ -174,6 +180,8 @@ export interface components {
             full_name: string;
             /** Email */
             email: string;
+            /** Phone */
+            phone?: string | null;
             /** Is Superuser */
             is_superuser: boolean;
             /** Roles */

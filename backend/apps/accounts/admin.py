@@ -29,31 +29,44 @@ class UserRoleInline(admin.TabularInline):
 def _user_fieldsets() -> tuple:
     """fieldsets стандартного UserAdmin, где отчество стоит в одном блоке с ФИО.
 
-    Порядок полей — «Фамилия, Имя, Отчество, e-mail» (как принято в русских документах).
+    Порядок полей — «Фамилия, Имя, Отчество, e-mail, телефон» (как принято в
+    русских документах); телефон — рядом с e-mail, по обоим можно войти.
     """
     result = []
     for title, options in BaseUserAdmin.fieldsets:
         fields = list(options.get("fields", ()))
+        if "email" in fields:
+            fields.insert(fields.index("email") + 1, "phone")
         if "first_name" in fields and "last_name" in fields:
             rest = [field for field in fields if field not in ("first_name", "last_name")]
-            options = {**options, "fields": ("last_name", "first_name", "patronymic", *rest)}
-        result.append((title, options))
+            fields = ["last_name", "first_name", "patronymic", *rest]
+        result.append((title, {**options, "fields": tuple(fields)}))
     return tuple(result)
 
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
     fieldsets = _user_fieldsets()
+    add_fieldsets = (
+        (
+            None,
+            {
+                "classes": ("wide",),
+                "fields": ("username", "email", "phone", "password1", "password2"),
+            },
+        ),
+    )
     list_display = (
         "username",
         "last_name",
         "first_name",
         "patronymic",
         "email",
+        "phone",
         "is_staff",
         "is_active",
     )
-    search_fields = ("username", "last_name", "first_name", "patronymic", "email")
+    search_fields = ("username", "last_name", "first_name", "patronymic", "email", "phone")
     inlines = (UserRoleInline,)
 
 

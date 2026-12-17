@@ -5,11 +5,31 @@ from django.utils import timezone
 
 from apps.core.models import TimestampedModel
 
+from .fields import PhoneField
+
+
+def normalize_email(value: str) -> str:
+    """E-mail в едином виде: без пробелов по краям и в нижнем регистре."""
+    return (value or "").strip().lower()
+
 
 class User(AbstractUser):
-    """Пользователь системы. Права выдаются через роли (UserRole → Role)."""
+    """Пользователь системы. Права выдаются через роли (UserRole → Role).
 
+    Вход в API — по e-mail или телефону (см. `apps/accounts/api.py`, `login`),
+    `username` остаётся внутренним идентификатором (админка, `issue_api_token`).
+    """
+
+    # e-mail обязателен и уникален; хранится в нижнем регистре (см. save/clean).
+    email = models.EmailField("e-mail", unique=True)
     patronymic = models.CharField("отчество", max_length=150, blank=True)
+    phone = PhoneField(
+        "телефон",
+        null=True,
+        blank=True,
+        unique=True,
+        help_text="Формат +7XXXXXXXXXX; по телефону тоже можно войти.",
+    )
 
     class Meta:
         verbose_name = "пользователь"
@@ -17,6 +37,16 @@ class User(AbstractUser):
 
     def __str__(self) -> str:
         return self.full_name or self.username
+
+    def clean(self) -> None:
+        super().clean()
+        # normalize_email в clean — чтобы validate_unique в формах сравнивал уже
+        # приведённый к нижнему регистру адрес (и ловил дубли по регистру).
+        self.email = normalize_email(self.email)
+
+    def save(self, *args, **kwargs) -> None:
+        self.email = normalize_email(self.email)
+        super().save(*args, **kwargs)
 
     @property
     def full_name(self) -> str:

@@ -69,7 +69,11 @@
 - **Ручки**: `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout`,
   `GET /api/auth/me`, `GET|POST /api/auth/api-tokens`, `DELETE /api/auth/api-tokens/{id}`
   (мягкий отзыв). Все, кроме login/refresh, требуют токен; глобально `NinjaAPI(auth=AppAuth())`.
-- `/api/auth/me` → `{id, username, full_name, email, is_superuser, roles: [{code,name}],
+- **Вход** — `POST /api/auth/login` с `{login, password}`, где `login` — e-mail или телефон
+  (`+7XXXXXXXXXX`, нормализуется из любого написания); вход по логину `username` не
+  используется (решение 17.12.2026). E-mail обязателен и уникален (в нижнем регистре),
+  телефон необязателен, но уникален и нормализуется к `+7` (`apps/accounts/phone.py`).
+- `/api/auth/me` → `{id, username, full_name, email, phone, is_superuser, roles: [{code,name}],
   permissions: [code], pages: [{code,title,path,icon,order}]}` — меню и маршруты
   фронта строятся по `pages`.
 - Проверка прав в коде: `require_permission(request, Perm.X)` → 403 `permission_denied`
