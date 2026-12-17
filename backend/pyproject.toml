@@ -11,6 +11,7 @@ dependencies = [
     "django>=6.1",
     "django-ckeditor-5>=0.2.20",
     "django-ninja>=1.8.0",
+    "django-ninja-jwt>=5.4.5",
     "gunicorn>=27.0.1",
     "nh3>=0.3.8",
     "openpyxl>=3.1.5",
@@ -26,6 +27,9 @@ package = false
 
 [dependency-groups]
 dev = [
+    "factory-boy>=3.3.3",
+    "pytest>=9.2.0",
+    "pytest-django>=4.14.0",
     "ruff>=0.17.7",
 ]
 
@@ -62,4 +66,10 @@ ignore = [
 
 [tool.ruff.lint.isort]
 known-first-party = ["apps", "config"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+testpaths = ["apps"]
+python_files = ["test_*.py"]
+addopts = "-q"
 

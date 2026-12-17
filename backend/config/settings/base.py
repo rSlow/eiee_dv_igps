@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 import contextlib
 import os
+from datetime import timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -35,9 +36,15 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'ninja',  # нужен для management-команды export_openapi_schema
+    'ninja_jwt',
+    'ninja_jwt.token_blacklist',  # blacklist refresh-токенов (logout/ротация)
     'django_ckeditor_5',
     'apps.core',
+    'apps.accounts',
 ]
+
+# Своя модель пользователя (ФИО + отчество, роли через Role/UserRole).
+AUTH_USER_MODEL = "accounts.User"
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -155,6 +162,14 @@ NINJA_DEFAULT_THROTTLE_RATES = {
 # реальный IP из X-Forwarded-For (nginx добавляет его последним), а не
 # подставленный клиентом заголовок.
 NINJA_NUM_PROXIES = int(os.getenv("NINJA_NUM_PROXIES", "1"))
+
+
+# JWT (django-ninja-jwt). Время жизни — из .env; refresh ротируется вручную
+# (см. /api/auth/refresh), старый refresh попадает в blacklist.
+NINJA_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=int(os.getenv("JWT_ACCESS_MINUTES", "30"))),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=int(os.getenv("JWT_REFRESH_DAYS", "14"))),
+}
 
 
 # Logging

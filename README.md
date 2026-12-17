@@ -11,6 +11,27 @@
 роутеры приложений подключаются там же через `api.add_router(...)`.
 Внутри приложения схемы лежат в `schemas.py`, эндпоинты — в `api.py`.
 
+### Авторизация и права
+
+- Вход: `POST /api/auth/login` (`{"username","password"}`) → `{access, refresh}`;
+  обновление — `POST /api/auth/refresh` (ротация, старый refresh в blacklist),
+  выход — `POST /api/auth/logout`. Токен передаётся в заголовке
+  `Authorization: Bearer <access>`.
+- Профиль и доступы: `GET /api/auth/me` (роли, права, доступные страницы).
+- Персональные API-токены для Excel/скриптов: `GET|POST /api/auth/api-tokens`,
+  `DELETE /api/auth/api-tokens/{id}`. Значение токена показывается один раз;
+  он подставляется в тот же заголовок `Authorization: Bearer <token>`.
+- Права и страницы: реестры в коде (`backend/apps/accounts/permissions.py`,
+  `pages.py`), перенос в БД — `python manage.py sync_rbac`; раздача ролям —
+  в админке Django (`/admin/`). Подробности — `docs/architecture.md`, §3.
+
+### Тесты бэкенда
+
+```bash
+cd backend
+.venv\Scripts\python.exe -m pytest --reuse-db    # или --create-db после смены миграций
+```
+
 ### Типы на фронтенде
 
 Схема экспортируется в `docs/api/openapi.json` (файл коммитится), типы

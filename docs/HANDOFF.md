@@ -4,44 +4,55 @@
 
 ## Статус
 
-Заложен фундамент бэкенда (`apps.core`) и инфраструктура разработки.
+Готовы `apps.core` (фундамент) и `apps.accounts` (авторизация, RBAC, API-токены) + тесты.
 
 Сделано:
 
 - `apps.core`: `TimestampedModel`/`ArchivedModel`, единый формат ошибок
-  (`APIError` + `register_exception_handlers` для `NinjaAPI`), пагинация
-  (`paginate`/`PageMeta`), сортировка по белому списку (`apply_ordering`),
-  экспорт XLSX (`build_xlsx`/`xlsx_response`, openpyxl).
-- `config/api.py`: описание API + подключение обработчиков ошибок.
-- `config/settings/base.py`: `apps.core`, `TIME_ZONE` из env, `CACHES`
-  (LocMem / Redis при `REDIS_URL`), `NINJA_DEFAULT_THROTTLE_RATES`
-  (включая `login` 10/min), `NINJA_NUM_PROXIES`, `LOGGING` (консоль + файл
-  с суточной ротацией в `LOG_DIR`).
-- Docker: `./data/logs:/app/logs` для сервиса `backend`.
-- OpenAPI: схема экспортируется в `docs/api/openapi.json` (`make openapi`),
-  `npm run gen:api` читает файл (запущенный бэкенд не нужен).
-- `.env.example`, `ruff` (dev-группа) + конфиг, правки стиля под ruff.
-- `docs/architecture.md` — зафиксированные решения по разбору backlog.
+  (`APIError` + обработчики ninja), пагинация, сортировка, экспорт XLSX.
+- `apps.accounts`:
+  - `User` (AbstractUser + отчество, `full_name`), `Role` (иерархия `parent`,
+    M2M permissions/pages), `Permission`, `Page`, `UserRole`, `ApiToken`;
+  - `AppAuth` — единый `Authorization: Bearer <JWT|API-токен>`; JWT
+    (`django-ninja-jwt`), refresh-ротация + blacklist;
+  - `POST /api/auth/login|refresh|logout`, `GET /api/auth/me`,
+    `GET|POST /api/auth/api-tokens`, `DELETE /api/auth/api-tokens/{id}`;
+  - реестры прав/страниц в коде (`permissions.py`, `pages.py`), команда
+    `manage.py sync_rbac`, кеш доступов с эпохой и сигналами;
+  - throttle `login` (10/min), админка (роли, страницы, токены, UserAdmin);
+  - миграция `accounts.0001_initial`; БД пересоздана (свой AUTH_USER_MODEL).
+- Настройки: `AUTH_USER_MODEL`, `ninja_jwt` + token_blacklist, `NINJA_JWT`
+  (30 мин / 14 дней), `config/settings/test.py` (MD5-хешер для тестов).
+- Тесты (вариант B для accounts): 38 шт., `pytest` + `pytest-django` +
+  `factory-boy` — `cd backend && python -m pytest --reuse-db`.
+- OpenAPI: `docs/api/openapi.json` + `frontend/src/shared/types/api.d.ts`
+  перегенерированы (в схеме появились `/api/auth/*`).
+- Документация: `docs/architecture.md` (раздел 3 — под фактическую реализацию,
+  добавлен раздел про тесты), `.env.example` (+ JWT).
 
-Проверки: `ruff check .` — чисто; `manage.py check` — ок; `npm run gen:api` +
+Проверки: `ruff check .` — чисто; `python -m pytest --reuse-db` — 38 passed;
+`makemigrations --check` — no changes; `manage.py check` — ок; `npm run gen:api` +
 `npm run build` — ок.
 
 ## Следующий шаг
 
-`apps.accounts`: `User` (AbstractUser), `Role`/`Permission`/`Page`/`UserRole`/
-`RolePage`, JWT (`django-ninja-jwt`), `ApiToken` + `ApiTokenAuth`,
-`/api/auth/login|refresh|logout|me`, throttle `login`, реестр permission-кодов.
-Затем каркас фронта на Mantine 9 (layout, роутер из реестра страниц, логин).
+Каркас фронта на Mantine 9: провайдеры (QueryClient, Mantine, Router), `AppShell`
+с меню из `/api/auth/me`, страница логина, реестр страниц (`pagesRegistry`),
+guard по правам, `shared/ui/DataTable` (TanStack Table). Затем `apps.personnel`.
 
 ## Открытые вопросы
 
+- Нужен ли суперпользователь: создать `manage.py createsuperuser` (после сброса БД
+  пользователей нет).
 - Шаблон Excel-файла расписания (файл будет позже).
 - Приёмники выгрузки SQL: сетевая папка (SMB) + S3 — параметры в `.env`
   (уточнить адрес/учётку).
-- Логи по API: файлы из `LOG_DIR` или таблица аудита — решить в `accounts`.
+- Логи по API: файлы из `LOG_DIR` или таблица аудита — решить при реализации.
 
 ## Журнал сессий
 
-- 17.12.2026 — разбор backlog и согласование архитектуры (вопросы-ответы),
-  заложены `apps.core`, логирование, throttle, `.env.example`, `ruff`,
-  экспорт OpenAPI в файл; `docs/architecture.md`.
+- 17.12.2026 — разбор backlog, архитектура, `apps.core`, логирование, throttle,
+  `.env.example`, ruff, экспорт OpenAPI в файл; `docs/architecture.md`.
+- 17.12.2026 — `apps.accounts` (User/RBAC/JWT/API-токены), сброс dev-БД под свой
+  AUTH_USER_MODEL, тесты (pytest, 38 шт.), обновление OpenAPI и типов фронта.
+

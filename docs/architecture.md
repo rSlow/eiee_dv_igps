@@ -39,25 +39,40 @@
 - `xlsx.py`: `build_xlsx(...)`, `xlsx_response(...)` на openpyxl (жирная шапка,
   автофильтр, закрепление, корректное имя файла с кириллицей).
 
-## 3. Авторизация и права
+## 3. Авторизация и права (реализовано в `apps.accounts`)
 
 - Аутентификация — **локальные логины** (без AD/LDAP). Веб — JWT (`django-ninja-jwt`):
-  короткий access, refresh; refresh — в httpOnly-cookie, access — в памяти фронта.
-- **API-токены для внешних потребителей** (Excel-макросы, скрипты) — отдельная
-  модель `ApiToken`: непрозрачный токен (`secrets.token_urlsafe(32)`), в БД только
-  sha256-хеш + префикс для показа, `name`, `expires_at` (null = постоянный),
-  `last_used_at`, `last_used_ip`, `revoked_at`, свой набор permissions (пересечение
-  с правами пользователя). Токен показывается один раз при создании.
-  Заголовок `Authorization: Bearer <token>`. Деактивация пользователя отзывает токены.
-- **Права — RBAC с иерархией ролей**: `Role` (code, name, parent — иерархия),
-  `Permission` (code вида `tests.export_extended`), `RolePermission`, `UserRole`,
-  `Page` (code, title, path, icon, order, is_active), `RolePage`.
-  Доступ к странице = `Page` у роли; меню и маршруты фронта строятся из `/api/auth/me`.
-- **Реестр permission-кодов — в коде** (константы в `apps/accounts/permissions.py`):
-  код знает полный список допустимых кодов, а БД/админка — какие из них назначены
-  ролям. Новое право = новая константа + деплой; выдача прав пользователям — без деплоя.
-- `/api/auth/me` → `{user, roles, permission_codes, pages: [...]}`.
-- Права кешируются, инвалидация при изменении ролей/страниц.
+  access — 30 минут, refresh — 14 дней (`JWT_ACCESS_MINUTES`/`JWT_REFRESH_DAYS`).
+  На MVP оба токена возвращаются в теле ответа `/api/auth/login`; способ хранения
+  на фронте (память/localStorage) решим вместе с каркасом фронта, httpOnly-cookie —
+  возможное усиление позже. Ротация: `/api/auth/refresh` выдаёт новую пару, старый
+  refresh уходит в blacklist (`ninja_jwt.token_blacklist`); `/api/auth/logout` —
+  blacklist refresh.
+- **Единый заголовок** `Authorization: Bearer <...>` (`AppAuth`): три части через
+  точку → JWT, иначе — персональный API-токен. Пользователь кладётся в `request.user`,
+  для API-токена дополнительно `request.api_token`.
+- **API-токены** (`ApiToken`): непрозрачный токен (`secrets.token_urlsafe(32)`),
+  в БД только sha256-хеш + префикс для показа, `name`, `expires_at` (null = постоянный),
+  `last_used_at` (пишется не чаще раза в 5 минут), `last_used_ip`, `revoked_at`,
+  M2M `permissions` — если задан, сужает права пользователя (пересечение).
+  Токен показывается один раз при создании. Деактивация пользователя отзывает токены.
+- **RBAC с иерархией ролей**: `Role` (code, name, parent, M2M permissions/pages),
+  `Permission`, `Page` (code, title, path, icon, order, is_active), `UserRole`.
+  Роль наследует права и страницы всех предков по `parent`. Суперпользователь
+  получает все права из реестра и все активные страницы.
+- **Реестр permission-кодов — в коде** (`apps/accounts/permissions.py`: `Perm` +
+  `PERMISSIONS`), страниц — `apps/accounts/pages.py`. `manage.py sync_rbac`
+  переносит справочники в БД (устаревшие права удаляются, добавленные в админке
+  страницы сохраняются). Новое право = константа + деплой; выдача прав — из админки.
+- **Ручки**: `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout`,
+  `GET /api/auth/me`, `GET|POST /api/auth/api-tokens`, `DELETE /api/auth/api-tokens/{id}`
+  (мягкий отзыв). Все, кроме login/refresh, требуют токен; глобально `NinjaAPI(auth=AppAuth())`.
+- `/api/auth/me` → `{id, username, full_name, email, is_superuser, roles: [{code,name}],
+  permissions: [code], pages: [{code,title,path,icon,order}]}` — меню и маршруты
+  фронта строятся по `pages`.
+- Проверка прав в коде: `require_permission(request, Perm.X)` → 403 `permission_denied`
+  (учитывает сужение прав API-токеном). Доступы кешируются (эпоха RBAC в cache,
+  сбрасывается сигналами при изменении ролей/прав/страниц/пользователей).
 
 ## 4. Лимиты, кэш, логи, окружение
 
@@ -74,6 +89,19 @@
 - `.env.example` в корне репозитория — копия для новых окружений.
 - `MEDIA_ROOT` — на хосте вне контейнера (`./data/media:/app/media`), `STATIC` — так же.
 - `ruff` — линтер/форматтер бэка (dev-группа, `ruff check .` / `ruff format`).
+
+### Тесты (вариант B)
+
+- Бэк: `pytest` + `pytest-django` + `factory-boy` (dev-группа). Запуск:
+  `cd backend && .venv\Scripts\python.exe -m pytest --reuse-db` (или `--create-db`,
+  если схема тестовой БД устарела; без `--create-db` pytest может спросить
+  подтверждение удаления тестовой БД).
+- Тестовые настройки — `config/settings/test.py` (MD5-хешер паролей — быстро).
+  Тестовая БД — Postgres `test_dv_igps_db` (создаётся/удаляется автоматически).
+- Общие фикстуры — `backend/conftest.py` (очистка cache) и
+  `apps/accounts/tests/conftest.py` (`user`, `login` — вход через API).
+- Фронт: `vitest` + RTL — когда появится код фронта; E2E (Playwright) — 2–3
+  сценария ближе к сдаче. CI (GitHub Actions) — после первых тестов.
 
 ## 5. Модули
 

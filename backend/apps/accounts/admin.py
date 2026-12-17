@@ -1,0 +1,79 @@
+"""Админка учётных записей: пользователи, роли, права, страницы, API-токены."""
+from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.contrib.auth.models import Group
+
+from .models import ApiToken, Page, Permission, Role, User, UserRole
+
+# Django-группы не используем: роли и права — в моделях Role/Permission.
+admin.site.unregister(Group)
+
+
+class UserRoleInline(admin.TabularInline):
+    model = UserRole
+    extra = 0
+    autocomplete_fields = ("role",)
+
+
+@admin.register(User)
+class UserAdmin(BaseUserAdmin):
+    fieldsets = (
+        *BaseUserAdmin.fieldsets,
+        ("Дополнительно", {"fields": ("patronymic",)}),
+    )
+    list_display = (
+        "username",
+        "last_name",
+        "first_name",
+        "patronymic",
+        "email",
+        "is_staff",
+        "is_active",
+    )
+    search_fields = ("username", "last_name", "first_name", "patronymic", "email")
+    inlines = (UserRoleInline,)
+
+
+@admin.register(Role)
+class RoleAdmin(admin.ModelAdmin):
+    list_display = ("name", "code", "parent")
+    search_fields = ("name", "code")
+    filter_horizontal = ("permissions", "pages")
+
+
+@admin.register(Permission)
+class PermissionAdmin(admin.ModelAdmin):
+    list_display = ("code", "name", "group", "order")
+    list_filter = ("group",)
+    search_fields = ("code", "name")
+
+    def has_add_permission(self, request) -> bool:
+        # Справочник прав задаётся в коде (apps/accounts/permissions.py)
+        return False
+
+    def has_change_permission(self, request, obj=None) -> bool:
+        return False
+
+    def has_delete_permission(self, request, obj=None) -> bool:
+        return False
+
+
+@admin.register(Page)
+class PageAdmin(admin.ModelAdmin):
+    list_display = ("code", "title", "path", "order", "is_active")
+    list_filter = ("is_active",)
+    search_fields = ("code", "title", "path")
+
+
+@admin.register(ApiToken)
+class ApiTokenAdmin(admin.ModelAdmin):
+    list_display = ("name", "user", "prefix", "expires_at", "last_used_at", "revoked_at")
+    list_filter = ("revoked_at",)
+    search_fields = ("name", "prefix", "user__username")
+    readonly_fields = ("user", "name", "prefix", "key_hash", "expires_at", "last_used_at",
+                       "last_used_ip", "revoked_at")
+    filter_horizontal = ("permissions",)
+
+    def has_add_permission(self, request) -> bool:
+        # Токены создаёт сам пользователь (сырой токен показывается один раз)
+        return False
