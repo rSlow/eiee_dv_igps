@@ -55,4 +55,7 @@ guard по правам, `shared/ui/DataTable` (TanStack Table). Затем `app
   `.env.example`, ruff, экспорт OpenAPI в файл; `docs/architecture.md`.
 - 17.12.2026 — `apps.accounts` (User/RBAC/JWT/API-токены), сброс dev-БД под свой
   AUTH_USER_MODEL, тесты (pytest, 38 шт.), обновление OpenAPI и типов фронта.
+- 17.12.2026 — из админки убраны технические таблицы `ninja_jwt.token_blacklist`
+  (Outstanding/Blacklisted tokens): blacklist пополняется автоматически при
+  logout/ротации refresh, руками с ними ничего не делают.
 

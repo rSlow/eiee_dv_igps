@@ -1,12 +1,23 @@
 """Админка учётных записей: пользователи, роли, права, страницы, API-токены."""
+import contextlib
+
 from django.contrib import admin
+from django.contrib.admin.sites import NotRegistered
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.models import Group
+from ninja_jwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 
 from .models import ApiToken, Page, Permission, Role, User, UserRole
 
 # Django-группы не используем: роли и права — в моделях Role/Permission.
 admin.site.unregister(Group)
+
+# Технические таблицы библиотеки JWT (Outstanding/Blacklisted tokens) в админке
+# не нужны: blacklist пополняется автоматически при logout и ротации refresh.
+# Убираем их — подписи у них английские, а руками с ними ничего не делают.
+for _technical_model in (BlacklistedToken, OutstandingToken):
+    with contextlib.suppress(NotRegistered):
+        admin.site.unregister(_technical_model)
 
 
 class UserRoleInline(admin.TabularInline):
