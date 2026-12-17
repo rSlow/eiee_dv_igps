@@ -9,7 +9,7 @@
 ## Сейчас
 
 - Бэкенд: `apps.core` и `apps.accounts` (User, RBAC, JWT + API-токены,
-  `/api/auth/*`) готовы; 78 pytest-тестов.
+  `/api/auth/*`) готовы; 81 pytest-тест.
 - Фронтенд: каркас на Mantine 9 + TanStack Table 9 готов — провайдеры
   (Mantine/QueryClient/Router/Dates/Modals/Notifications), `AppShell` с меню из
   `GET /api/auth/me`, страница входа (react-hook-form + zod), реестр

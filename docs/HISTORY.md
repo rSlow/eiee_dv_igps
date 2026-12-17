@@ -136,6 +136,6 @@
 - Админка: `phone` рядом с e-mail (fieldsets, list_display, search, add_fieldsets).
 - Фронт: форма входа — поле «E-mail или телефон», `loginSchema` с trim, payload
   `{login, password}`; профиль показывает телефон; типы из обновлённой схемы.
-- Тесты: pytest 78 (+20), vitest 37 (+2); браузерная проверка формы входа в Edge — 5/5.
+- Тесты: pytest 81 (+23), vitest 37 (+2); браузерная проверка формы входа в Edge — 5/5.
 
 
