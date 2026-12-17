@@ -21,6 +21,9 @@
 - Персональные API-токены для Excel/скриптов: `GET|POST /api/auth/api-tokens`,
   `DELETE /api/auth/api-tokens/{id}`. Значение токена показывается один раз;
   он подставляется в тот же заголовок `Authorization: Bearer <token>`.
+  Выпустить токен из консоли (себе или другому пользователю):
+  `python manage.py issue_api_token <логин> --name "Excel"` (+ опции `--days N`,
+  `--permission <код>`); значение токена печатается один раз.
 - Права и страницы: реестры в коде (`backend/apps/accounts/permissions.py`,
   `pages.py`), перенос в БД — `python manage.py sync_rbac`; раздача ролям —
   в админке Django (`/admin/`). Подробности — `docs/architecture.md`, §3.

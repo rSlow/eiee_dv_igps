@@ -26,12 +26,24 @@ class UserRoleInline(admin.TabularInline):
     autocomplete_fields = ("role",)
 
 
+def _user_fieldsets() -> tuple:
+    """fieldsets стандартного UserAdmin, где отчество стоит в одном блоке с ФИО.
+
+    Порядок полей — «Фамилия, Имя, Отчество, e-mail» (как принято в русских документах).
+    """
+    result = []
+    for title, options in BaseUserAdmin.fieldsets:
+        fields = list(options.get("fields", ()))
+        if "first_name" in fields and "last_name" in fields:
+            rest = [field for field in fields if field not in ("first_name", "last_name")]
+            options = {**options, "fields": ("last_name", "first_name", "patronymic", *rest)}
+        result.append((title, options))
+    return tuple(result)
+
+
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
-    fieldsets = (
-        *BaseUserAdmin.fieldsets,
-        ("Дополнительно", {"fields": ("patronymic",)}),
-    )
+    fieldsets = _user_fieldsets()
     list_display = (
         "username",
         "last_name",

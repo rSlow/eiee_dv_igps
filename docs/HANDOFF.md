@@ -58,4 +58,7 @@ guard по правам, `shared/ui/DataTable` (TanStack Table). Затем `app
 - 17.12.2026 — из админки убраны технические таблицы `ninja_jwt.token_blacklist`
   (Outstanding/Blacklisted tokens): blacklist пополняется автоматически при
   logout/ротации refresh, руками с ними ничего не делают.
+- 17.12.2026 — отчество перенесено в блок «Персональная информация» (Фамилия,
+  Имя, Отчество, e-mail); команда `manage.py issue_api_token` для выпуска
+  персонального API-токена из консоли (+4 теста, всего 42).
 
