@@ -35,7 +35,6 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'ninja',  # нужен для management-команды export_openapi_schema
     'django_ckeditor_5',
-    'apps.content',
 ]
 
 MIDDLEWARE = [
