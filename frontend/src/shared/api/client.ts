@@ -4,6 +4,7 @@ import createQueryClient from 'openapi-react-query';
 import type {paths} from '@shared/types/api';
 
 import {authMiddleware} from './authMiddleware';
+import {errorMiddleware} from './errorMiddleware';
 
 /**
  * Базовый адрес API.
@@ -18,6 +19,11 @@ const baseUrl = import.meta.env.VITE_API_URL ?? '';
 
 export const apiClient = createFetchClient<paths>({baseUrl});
 
+// Сетевые сбои и ответы прокси (пустой 500, HTML 502) → единый формат ошибок API
+// (см. errorMiddleware). Регистрируется первым: onResponse-обработчики вызываются
+// в обратном порядке, поэтому нормализация отработает последней — в том числе на
+// ответе, полученном после повтора запроса через refresh в authMiddleware.
+apiClient.use(errorMiddleware);
 // Подставляет Bearer-токен и обновляет сессию при 401 (см. authMiddleware).
 apiClient.use(authMiddleware);
 

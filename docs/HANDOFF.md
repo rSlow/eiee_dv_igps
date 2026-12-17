@@ -15,9 +15,14 @@
   `GET /api/auth/me`, страница входа (react-hook-form + zod), реестр
   `pagesRegistry` + guard по `page.code`/`permissions`, слои FSD
   (`app/pages/widgets/features/entities/shared`), `shared/ui/DataTable`
-  (серверные пагинация/сортировка), страница «Личный состав». 41 vitest-тест
-  (включая интеграционный `src/app/App.test.tsx` про выход и стартовый лоадер);
-  build и eslint чистые.
+  (серверные пагинация/сортировка), страница «Личный состав». 51 vitest-тест
+  (включая интеграционные `src/app/App.test.tsx` про выход и стартовый лоадер,
+  `pages/login/ui/LoginPage.test.tsx` про недоступный бэкенд); build и eslint чистые.
+- Ошибки связи: `shared/api/errorMiddleware` превращает сетевые сбои и «не наши»
+  ответы (пустой 500 от Vite-прокси, HTML 502 от nginx) в единый формат
+  `{code, message, details}` (`network_error` / `server_unavailable`), поэтому
+  форма входа и любые другие запросы показывают понятный текст, а не тишину
+  или сырой HTML (раньше пустой 500 давал «успешный» вход с `data: undefined`).
 - Личный состав (`apps.personnel`): три таблицы — `Cadet`, `Employee`, `Worker`
   (общие поля `PersonBase`; звание, личный номер и номер удостоверения —
   `UniformedPerson` только у курсантов и сотрудников), справочники `Department`,

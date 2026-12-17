@@ -168,4 +168,23 @@
   мобильная эмуляция 390×844 без переполнения). Миграция и `sync_rbac` применены
   к dev-БД; OpenAPI и типы фронта перегенерированы.
 
+## 17.12.2026 — индикация ошибок связи (бэкенд недоступен)
+
+- Причина: при упавшем бэкенде прокси Vite отвечает 500 с пустым телом →
+  `openapi-fetch` возвращает `{error: undefined}`, `openapi-react-query` не
+  бросает ошибку, мутация входа «успешна» с `data: undefined` — форма молчала;
+  nginx при этом отдаёт 502 с HTML-страницей (в алерт попал бы HTML).
+- `shared/api/errorMiddleware.ts`: `onError` (fetch reject → `503 network_error`,
+  `AbortError` не трогаем) и `onResponse` (`normalizeErrorResponse`: ответы >= 400
+  не в формате `{code, message, details}` → JSON: 5xx — `server_unavailable`,
+  прочие — `http_error` со статусом в тексте); подключён в `client.ts` до
+  `authMiddleware`, чтобы нормализация отрабатывала последней (в т.ч. на ответе
+  после повтора через refresh). Ответы нашего API проходят как есть.
+- `errors.ts`: константы кодов/текстов (`NETWORK_ERROR_*`, `SERVER_UNAVAILABLE_*`),
+  `getErrorMessage` для `TypeError` (fetch не выполнился) даёт «Нет связи с сервером…».
+- Тесты: `errorMiddleware.test.ts` (7), `errors.test.ts` (+1), интеграционный
+  `pages/login/ui/LoginPage.test.tsx` (2: обрыв сети и пустой 500); итого
+  vitest 51 (+10). Браузерная проверка Edge (`%TEMP%\pw_igps\network.mjs`) — 5/5
+  (обрыв сети, пустой 500, HTML-502 без сырого HTML, обычный 401 не сломан).
+
 

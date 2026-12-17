@@ -15,6 +15,19 @@ export interface ValidationIssue {
     type?: string;
 }
 
+/**
+ * Коды ошибок, которые фронт синтезирует сам, когда ответа от нашего API нет
+ * (см. `shared/api/errorMiddleware.ts`): сеть недоступна / бэкенд не отвечает.
+ */
+export const NETWORK_ERROR_CODE = 'network_error';
+export const SERVER_UNAVAILABLE_CODE = 'server_unavailable';
+
+/** Тексты для синтезированных ошибок связи. */
+export const NETWORK_ERROR_MESSAGE =
+    'Нет связи с сервером. Проверьте подключение к сети и попробуйте позже.';
+export const SERVER_UNAVAILABLE_MESSAGE =
+    'Сервер недоступен. Проверьте, что он запущен, и попробуйте позже.';
+
 /** Проверка, что значение похоже на тело ошибки нашего API. */
 export function isApiErrorBody(value: unknown): value is ApiErrorBody {
     if (typeof value !== 'object' || value === null) {
@@ -28,6 +41,10 @@ export function isApiErrorBody(value: unknown): value is ApiErrorBody {
 export function getErrorMessage(error: unknown, fallback = 'Не удалось выполнить запрос'): string {
     if (isApiErrorBody(error)) {
         return error.message || fallback;
+    }
+    if (error instanceof TypeError) {
+        // fetch в браузере падает с TypeError («Failed to fetch») — запрос не дошёл
+        return NETWORK_ERROR_MESSAGE;
     }
     if (error instanceof Error && error.message) {
         return error.message;

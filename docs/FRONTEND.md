@@ -50,7 +50,7 @@ src/
   entities/personnel/          api/personnel.ts — useCadets/useEmployees/useWorkers/usePersonnelOptions
                                + queryOptions для prefetch; типы Cadet/Employee/Worker/PersonnelOptions
   shared/api/                  client.ts (apiClient, $api), tokens.ts, refresh.ts,
-                               authMiddleware.ts, errors.ts, index.ts
+                               authMiddleware.ts, errorMiddleware.ts, errors.ts, index.ts
   shared/lib/                  ordering.ts (SortingState ↔ строка ordering API), icons.tsx (Page.icon → Tabler)
   shared/ui/                   DataTable/ (DataTable + dataTableFeatures + tests), FullScreenLoader, PagePlaceholder
   styles/a11y.css              версия для слабовидящих: масштаб шрифта и контрастные схемы
@@ -83,7 +83,21 @@ src/
   описана в «Грабли react-query».
 - Ошибки API: `shared/api/errors.ts` — `isApiErrorBody`, `getErrorMessage(error, fallback)`,
   `getValidationIssues`, `getErrorCode`. openapi-react-query **бросает тело ошибки**
-  (`{code, message, details}`), а не Error.
+  (`{code, message, details}`), а не Error. Плюс константы синтезированных ошибок
+  связи: `NETWORK_ERROR_CODE`/`NETWORK_ERROR_MESSAGE` (нет сети, `503`),
+  `SERVER_UNAVAILABLE_CODE`/`SERVER_UNAVAILABLE_MESSAGE` (бэкенд не отвечает, `5xx`);
+  `getErrorMessage` для `TypeError` (fetch reject) возвращает текст про связь.
+- `errorMiddleware` (`shared/api/errorMiddleware.ts`, подключён в `client.ts`
+  **до** `authMiddleware` — `onResponse`-обработчики вызываются в обратном порядке):
+  - `onError` — fetch не выполнился (сеть/бэкенд лежит) → синтезирует `Response`
+    `503 {code: "network_error", message: ...}`; `AbortError` (отмена запроса) не трогает;
+  - `onResponse` — `normalizeErrorResponse`: ответ >= 400 не в нашем формате
+    (пустое тело, HTML прокси) → JSON: 5xx → `server_unavailable`, прочие →
+    `http_error` со статусом в тексте; валидные `{code, message, details}` и
+    успешные ответы возвращаются как есть.
+  - Зачем: при упавшем бэкенде прокси Vite отвечает 500 с пустым телом →
+    openapi-fetch отдаёт `{error: undefined}`, react-query считает запрос успешным
+    (`data: undefined`) — форма входа молчала; HTML-502 от nginx попадал в алерт.
 
 ## Роутинг и реестр страниц
 
@@ -221,6 +235,8 @@ src/
   возвращать из `onResponse` можно только `Response` (не `Request`).
 - Ошибки: клиент не бросает на HTTP-ошибки — возвращает `{data} | {error}`; хук-обёртка
   `$api` (`openapi-react-query`) бросает `error` (тело `{code, message, details}`) как исключение.
+  ⚠️ `error` может быть `undefined` (пустое тело ответа) — тогда ничего не бросается
+  и запрос выглядит успешным; именно это лечит `errorMiddleware` (см. «Сессия и авторизация»).
 - `$api.useQuery(method, path, init, options)` — `init` обязателен для параметров/тела;
   ключ запроса `[method, path, init]` (инвалидация по префиксу `['get', '/api/auth/me']`).
 - `$api.useMutation(method, path)` — **options не передавать** (именно с объектом options
@@ -264,3 +280,7 @@ src/
     (`it(..., 30000)`): первый импорт Mantine небыстрый; отдельный тест с «задержанным»
     `/api/auth/me` проверяет, что до готовности профиля каркаса (`navigation`) нет — только лоадер.
 - Mantine-компоненты в юнит-тестах оборачивать в `<MantineProvider env="test">`.
+- `pages/login/ui/LoginPage.test.tsx` — интеграционный тест индикации недоступного
+  бэкенда (обрыв сети и пустой 500): рендерит `LoginPage` в `MemoryRouter` +
+  `QueryClientProvider` + `MantineProvider`, fetch стабится до динамического импорта;
+  поля ищем по placeholder (Mantine без `id` не связывает `<label for>`).

@@ -5,6 +5,7 @@ import {
     getErrorMessage,
     getValidationIssues,
     isApiErrorBody,
+    NETWORK_ERROR_MESSAGE,
 } from './errors';
 
 describe('разбор единого формата ошибок API', () => {
@@ -29,6 +30,10 @@ describe('разбор единого формата ошибок API', () => {
     it('для прочих ошибок берёт message или fallback', () => {
         expect(getErrorMessage(new Error('сеть недоступна'))).toBe('сеть недоступна');
         expect(getErrorMessage(undefined)).toBe('Не удалось выполнить запрос');
+    });
+
+    it('TypeError от fetch (запрос не дошёл) → понятное сообщение о связи', () => {
+        expect(getErrorMessage(new TypeError('Failed to fetch'))).toBe(NETWORK_ERROR_MESSAGE);
     });
 
     it('достаёт замечания валидации из details', () => {
