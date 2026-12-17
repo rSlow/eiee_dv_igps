@@ -1,7 +1,12 @@
-.PHONY: start stop update reboot build logs init
+.PHONY: start stop update reboot build logs init openapi
 
 # Переменная для профиля, чтобы не дублировать
 COMPOSE = docker compose --profile prod
+
+# Выгрузка OpenAPI-схемы в docs/api/openapi.json (из неё фронт генерирует типы):
+# затем `cd frontend && npm run gen:api`
+openapi:
+	cd backend && uv run python manage.py export_openapi_schema --api config.api.api --output ../docs/api/openapi.json --indent 2
 
 # Быстрый запуск уже собранных контейнеров (с профилем)
 start:

@@ -13,11 +13,53 @@ dependencies = [
     "django-ninja>=1.8.0",
     "gunicorn>=27.0.1",
     "nh3>=0.3.8",
+    "openpyxl>=3.1.5",
     "psycopg[binary]>=3.3.10",
     "python-dotenv>=1.2.4",
+    "redis>=8.2.1",
 ]
 
 [tool.uv]
 # Проект не собирается и не ставится как пакет: Django-код (manage.py, config/, apps/)
 # лежит плоско в backend/ и импортируется за счёт рабочей директории.
 package = false
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.7",
+]
+
+[tool.ruff]
+# В проекте строки преимущественно до 100 символов; форматирование — `ruff format`.
+line-length = 100
+target-version = "py312"
+extend-exclude = [
+    ".venv",
+    "**/migrations/*",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "SIM", # flake8-simplify
+    "RUF", # ruff-specific
+]
+ignore = [
+    # В русских текстах кириллические буквы, совпадающие по начертанию с латинскими
+    # (с/с, о/о, е/е и т.п.), — это норма, а не опечатка.
+    "RUF001",
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# В settings-модулях Django импорт `from .base import *` — стандартный приём.
+"config/settings/*.py" = ["F403", "F405"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["apps", "config"]
+

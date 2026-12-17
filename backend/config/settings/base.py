@@ -9,6 +9,7 @@ https://docs.djangoproject.com/en/6.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
+import contextlib
 import os
 from pathlib import Path
 
@@ -35,6 +36,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'ninja',  # нужен для management-команды export_openapi_schema
     'django_ckeditor_5',
+    'apps.core',
 ]
 
 MIDDLEWARE = [
@@ -106,11 +108,117 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'ru-RU'
 
-TIME_ZONE = 'UTC'
+# Храним даты в UTC (USE_TZ=True), а локальное время (журнал, строевки, расписание)
+# зависит от пояса. По умолчанию UTC — на проде задать в .env, например
+# TIME_ZONE=Europe/Moscow.
+TIME_ZONE = os.getenv("TIME_ZONE", "UTC")
 
 USE_I18N = True
 
 USE_TZ = True
+
+
+# Cache
+# Используется throttle-лимитами ninja. В нескольких процессах gunicorn LocMem
+# не разделяется между воркерами (лимиты считаются в каждом процессе отдельно),
+# поэтому на проде нужно задать REDIS_URL — тогда включается общий кеш Redis.
+REDIS_URL = os.getenv("REDIS_URL", "").strip()
+if REDIS_URL:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": REDIS_URL,
+        }
+    }
+else:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "dv-igps",
+        }
+    }
+
+
+# Throttling (django-ninja)
+# Формат значения: "<кол-во>/<период>" ("10/min", "1000/day").
+# Ключ — scope throttle-класса; подробности — ninja.throttling.
+# Ответ при превышении — 429 в едином формате ошибок (apps.core.errors).
+NINJA_DEFAULT_THROTTLE_RATES = {
+    "anon": os.getenv("THROTTLE_ANON", "1000/day"),
+    "auth": os.getenv("THROTTLE_AUTH", "10000/day"),
+    "user": os.getenv("THROTTLE_USER", "10000/day"),
+    "login": os.getenv("THROTTLE_LOGIN", "10/min"),
+    "api_token": os.getenv("THROTTLE_API_TOKEN", "10000/day"),
+}
+
+# Сколько прокси стоит перед приложением. Нужно, чтобы throttle и логи брали
+# реальный IP из X-Forwarded-For (nginx добавляет его последним), а не
+# подставленный клиентом заголовок.
+NINJA_NUM_PROXIES = int(os.getenv("NINJA_NUM_PROXIES", "1"))
+
+
+# Logging
+# Консоль (docker compose logs) + файл с суточной ротацией (хранится 14 дней).
+# Папка логов пробрасывается volume'ом на хост (./data/logs), чтобы логи
+# можно было смотреть/забирать вне контейнера и отдавать через API.
+LOG_DIR = Path(os.getenv("LOG_DIR", str(BASE_DIR / "logs")))
+# на read-only ФС не роняем приложение из-за логов
+with contextlib.suppress(OSError):
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "verbose": {
+            "format": "{asctime} {levelname:<8} {name} {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "verbose",
+        },
+        "file": {
+            "class": "logging.handlers.TimedRotatingFileHandler",
+            "filename": str(LOG_DIR / "app.log"),
+            "when": "midnight",
+            "backupCount": 14,
+            "encoding": "utf-8",
+            "delay": True,  # файл создаётся только при первой записи
+            "formatter": "verbose",
+        },
+    },
+    "root": {
+        "handlers": ["console", "file"],
+        "level": LOG_LEVEL,
+    },
+    "loggers": {
+        "django": {
+            "handlers": ["console", "file"],
+            "level": LOG_LEVEL,
+            "propagate": False,
+        },
+        "django.server": {
+            "handlers": ["console"],
+            "level": LOG_LEVEL,
+            "propagate": False,
+        },
+        "apps": {
+            "handlers": ["console", "file"],
+            "level": LOG_LEVEL,
+            "propagate": False,
+        },
+        "ninja": {
+            "handlers": ["console", "file"],
+            "level": "WARNING",
+            "propagate": False,
+        },
+    },
+}
 
 
 # Static files (CSS, JavaScript, Images)
@@ -176,9 +284,24 @@ CKEDITOR_5_CONFIGS = {
         'heading': {
             'options': [
                 {'model': 'paragraph', 'title': 'Paragraph', 'class': 'ck-heading_paragraph'},
-                {'model': 'heading1', 'view': 'h1', 'title': 'Heading 1', 'class': 'ck-heading_heading1'},
-                {'model': 'heading2', 'view': 'h2', 'title': 'Heading 2', 'class': 'ck-heading_heading2'},
-                {'model': 'heading3', 'view': 'h3', 'title': 'Heading 3', 'class': 'ck-heading_heading3'},
+                {
+                    'model': 'heading1',
+                    'view': 'h1',
+                    'title': 'Heading 1',
+                    'class': 'ck-heading_heading1',
+                },
+                {
+                    'model': 'heading2',
+                    'view': 'h2',
+                    'title': 'Heading 2',
+                    'class': 'ck-heading_heading2',
+                },
+                {
+                    'model': 'heading3',
+                    'view': 'h3',
+                    'title': 'Heading 3',
+                    'class': 'ck-heading_heading3',
+                },
             ],
         },
     },

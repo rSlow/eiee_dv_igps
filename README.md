@@ -13,16 +13,24 @@
 
 ### Типы на фронтенде
 
-Типы генерируются из OpenAPI-схемы в `frontend/src/shared/types/api.d.ts`:
+Схема экспортируется в `docs/api/openapi.json` (файл коммитится), типы
+генерируются из него в `frontend/src/shared/types/api.d.ts`:
 
 ```bash
-# бэкенд должен быть запущен на 127.0.0.1:8000
+# 1) обновить схему из бэкенда (из корня проекта, запущенный сервер не нужен)
+make openapi
+# или вручную:
+cd backend && uv run python manage.py export_openapi_schema --api config.api.api --output ../docs/api/openapi.json --indent 2
+
+# 2) перегенерировать типы
 cd frontend
 npm run gen:api
 ```
 
 Файл `api.d.ts` коммитится в git (исключение в `frontend/.gitignore`), иначе
-`npm run build` в Docker/CI не соберётся — типам неоткуда взяться.
+`npm run build` в Docker/CI не соберётся — типам неоткуда взяться. Файл схемы
+`docs/api/openapi.json` тоже коммитится — чтобы `gen:api` не требовал
+запущенного бэкенда.
 
 Готовый типизированный клиент — `frontend/src/shared/api/client.ts`
 (`apiClient` на `openapi-fetch`, `$api` на `openapi-react-query`).
@@ -30,6 +38,10 @@ npm run gen:api
 (см. `frontend/vite.config.ts`), адрес можно переопределить через `VITE_API_URL`.
 
 ## Локальная разработка
+
+Окружение: скопировать `.env.example` в `.env` и при необходимости поправить
+(`copy .env.example .env`). Права доступа/переменные окружения описаны в
+`docs/architecture.md` (§4).
 
 Бэкенд (Django dev-сервер с autoreload, `DEBUG=True` из `.env`):
 
