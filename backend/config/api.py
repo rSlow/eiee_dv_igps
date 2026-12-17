@@ -11,10 +11,10 @@ from ninja import NinjaAPI
 from apps.core.errors import register_exception_handlers
 
 api = NinjaAPI(
-    title="ДВ ИГПС API",
+    title="eios.dv.ipgs.ru API",
     version="1.0.0",
     description=(
-        "API системы ДВ ИГПС: личный состав, строевые записки, журнал оценок, "
+        "API ЭИОС: личный состав, строевые записки, журнал оценок, "
         "тестирование. Авторизация — JWT для веб-интерфейса и персональные "
         "API-токены для внешних потребителей (Excel-макросы, скрипты)."
     ),

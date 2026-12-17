@@ -7,5 +7,4 @@ node_modules/
 .pytest_cache/
 dist/
 build/
-backend/data/cards/
 docs/HISTORY.md
