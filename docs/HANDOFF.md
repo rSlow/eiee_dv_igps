@@ -2,63 +2,40 @@
 
 Обновлено: 17.12.2026
 
-## Статус
+> Только актуальное состояние. Всё завершённое переносится в `docs/HISTORY.md`
+> (архив, в `.clineignore`) — этот файл не раздуваем.
 
-Готовы `apps.core` (фундамент) и `apps.accounts` (авторизация, RBAC, API-токены) + тесты.
+## Сейчас
 
-Сделано:
-
-- `apps.core`: `TimestampedModel`/`ArchivedModel`, единый формат ошибок
-  (`APIError` + обработчики ninja), пагинация, сортировка, экспорт XLSX.
-- `apps.accounts`:
-  - `User` (AbstractUser + отчество, `full_name`), `Role` (иерархия `parent`,
-    M2M permissions/pages), `Permission`, `Page`, `UserRole`, `ApiToken`;
-  - `AppAuth` — единый `Authorization: Bearer <JWT|API-токен>`; JWT
-    (`django-ninja-jwt`), refresh-ротация + blacklist;
-  - `POST /api/auth/login|refresh|logout`, `GET /api/auth/me`,
-    `GET|POST /api/auth/api-tokens`, `DELETE /api/auth/api-tokens/{id}`;
-  - реестры прав/страниц в коде (`permissions.py`, `pages.py`), команда
-    `manage.py sync_rbac`, кеш доступов с эпохой и сигналами;
-  - throttle `login` (10/min), админка (роли, страницы, токены, UserAdmin);
-  - миграция `accounts.0001_initial`; БД пересоздана (свой AUTH_USER_MODEL).
-- Настройки: `AUTH_USER_MODEL`, `ninja_jwt` + token_blacklist, `NINJA_JWT`
-  (30 мин / 14 дней), `config/settings/test.py` (MD5-хешер для тестов).
-- Тесты (вариант B для accounts): 38 шт., `pytest` + `pytest-django` +
-  `factory-boy` — `cd backend && python -m pytest --reuse-db`.
-- OpenAPI: `docs/api/openapi.json` + `frontend/src/shared/types/api.d.ts`
-  перегенерированы (в схеме появились `/api/auth/*`).
-- Документация: `docs/architecture.md` (раздел 3 — под фактическую реализацию,
-  добавлен раздел про тесты), `.env.example` (+ JWT).
-
-Проверки: `ruff check .` — чисто; `python -m pytest --reuse-db` — 38 passed;
-`makemigrations --check` — no changes; `manage.py check` — ок; `npm run gen:api` +
-`npm run build` — ок.
+- Бэкенд: `apps.core` и `apps.accounts` (User, RBAC, JWT + API-токены,
+  `/api/auth/*`) готовы; 42 pytest-теста. Последний коммит — `0cfbf65`.
+- Фронтенд: только каркас Vite + TS + openapi-клиент. Mantine 9, TanStack Table 9,
+  dnd-kit, dayjs ещё не установлены.
+- Dev-БД: миграции применены, `sync_rbac` выполнен; суперпользователя нет —
+  создать `manage.py createsuperuser`.
 
 ## Следующий шаг
 
-Каркас фронта на Mantine 9: провайдеры (QueryClient, Mantine, Router), `AppShell`
-с меню из `/api/auth/me`, страница логина, реестр страниц (`pagesRegistry`),
-guard по правам, `shared/ui/DataTable` (TanStack Table). Затем `apps.personnel`.
+Каркас фронта на Mantine 9: провайдеры (Mantine, QueryClient, Router), `AppShell`
+с меню из `GET /api/auth/me`, страница логина (react-hook-form + zod), реестр
+страниц `pagesRegistry` + guard по `page.code`/`permissions`, слои FSD
+(`app/pages/widgets/features/entities/shared`), `shared/ui/DataTable` на TanStack Table.
+Затем — `apps.personnel`.
 
 ## Открытые вопросы
 
-- Нужен ли суперпользователь: создать `manage.py createsuperuser` (после сброса БД
-  пользователей нет).
 - Шаблон Excel-файла расписания (файл будет позже).
 - Приёмники выгрузки SQL: сетевая папка (SMB) + S3 — параметры в `.env`
   (уточнить адрес/учётку).
 - Логи по API: файлы из `LOG_DIR` или таблица аудита — решить при реализации.
 
-## Журнал сессий
+## Шпаргалка
 
-- 17.12.2026 — разбор backlog, архитектура, `apps.core`, логирование, throttle,
-  `.env.example`, ruff, экспорт OpenAPI в файл; `docs/architecture.md`.
-- 17.12.2026 — `apps.accounts` (User/RBAC/JWT/API-токены), сброс dev-БД под свой
-  AUTH_USER_MODEL, тесты (pytest, 38 шт.), обновление OpenAPI и типов фронта.
-- 17.12.2026 — из админки убраны технические таблицы `ninja_jwt.token_blacklist`
-  (Outstanding/Blacklisted tokens): blacklist пополняется автоматически при
-  logout/ротации refresh, руками с ними ничего не делают.
-- 17.12.2026 — отчество перенесено в блок «Персональная информация» (Фамилия,
-  Имя, Отчество, e-mail); команда `manage.py issue_api_token` для выпуска
-  персонального API-токена из консоли (+4 теста, всего 42).
+- тесты: `cd backend && .venv\Scripts\python.exe -X utf8 -m pytest --reuse-db`
+  (`--create-db` после смены миграций)
+- линтер: `cd backend && .venv\Scripts\ruff.exe check .`
+- схема → типы: `make openapi`, затем `cd frontend && npm run gen:api && npm run build`
+- права/страницы в БД: `manage.py sync_rbac`; токен вручную:
+  `manage.py issue_api_token <логин> --name "..."`
+
 
