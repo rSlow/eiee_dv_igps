@@ -243,6 +243,567 @@
           }
         ]
       }
+    },
+    "/api/personnel/cadets": {
+      "get": {
+        "operationId": "apps_personnel_api_list_cadets",
+        "summary": "List Cadets",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "rank",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rank"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "group",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Group"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "course",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Course"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "gender",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gender"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "ordering",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ordering"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "title": "Page",
+              "type": "integer"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "default": 50,
+              "title": "Page Size",
+              "type": "integer"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CadetPageOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "Список курсантов: поиск по ФИО, фильтры по званию, группе, курсу и полу.",
+        "tags": [
+          "Личный состав"
+        ],
+        "security": [
+          {
+            "AppAuth": []
+          }
+        ]
+      }
+    },
+    "/api/personnel/cadets/{cadet_id}": {
+      "get": {
+        "operationId": "apps_personnel_api_get_cadet",
+        "summary": "Get Cadet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cadet_id",
+            "schema": {
+              "title": "Cadet Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CadetOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "Карточка курсанта.",
+        "tags": [
+          "Личный состав"
+        ],
+        "security": [
+          {
+            "AppAuth": []
+          }
+        ]
+      }
+    },
+    "/api/personnel/employees": {
+      "get": {
+        "operationId": "apps_personnel_api_list_employees",
+        "summary": "List Employees",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "rank",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rank"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "gender",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gender"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "ordering",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ordering"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "title": "Page",
+              "type": "integer"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "default": 50,
+              "title": "Page Size",
+              "type": "integer"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeePageOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "Список сотрудников: поиск по ФИО, фильтры по званию и полу.",
+        "tags": [
+          "Личный состав"
+        ],
+        "security": [
+          {
+            "AppAuth": []
+          }
+        ]
+      }
+    },
+    "/api/personnel/employees/{employee_id}": {
+      "get": {
+        "operationId": "apps_personnel_api_get_employee",
+        "summary": "Get Employee",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "employee_id",
+            "schema": {
+              "title": "Employee Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "Карточка сотрудника.",
+        "tags": [
+          "Личный состав"
+        ],
+        "security": [
+          {
+            "AppAuth": []
+          }
+        ]
+      }
+    },
+    "/api/personnel/workers": {
+      "get": {
+        "operationId": "apps_personnel_api_list_workers",
+        "summary": "List Workers",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "gender",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gender"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "ordering",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ordering"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "title": "Page",
+              "type": "integer"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "default": 50,
+              "title": "Page Size",
+              "type": "integer"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkerPageOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "Список работников: поиск по ФИО и фильтр по полу.",
+        "tags": [
+          "Личный состав"
+        ],
+        "security": [
+          {
+            "AppAuth": []
+          }
+        ]
+      }
+    },
+    "/api/personnel/workers/{worker_id}": {
+      "get": {
+        "operationId": "apps_personnel_api_get_worker",
+        "summary": "Get Worker",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "worker_id",
+            "schema": {
+              "title": "Worker Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkerOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "Карточка работника.",
+        "tags": [
+          "Личный состав"
+        ],
+        "security": [
+          {
+            "AppAuth": []
+          }
+        ]
+      }
+    },
+    "/api/personnel/options": {
+      "get": {
+        "operationId": "apps_personnel_api_get_options",
+        "summary": "Get Options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptionsOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "Справочники для фильтров страницы: пол, звания, курсы, группы.",
+        "tags": [
+          "Личный состав"
+        ],
+        "security": [
+          {
+            "AppAuth": []
+          }
+        ]
+      }
+    },
+    "/api/personnel/groups": {
+      "get": {
+        "operationId": "apps_personnel_api_list_groups",
+        "summary": "List Groups",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GroupOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            }
+          }
+        },
+        "description": "Справочник учебных групп (курс + название).",
+        "tags": [
+          "Личный состав"
+        ],
+        "security": [
+          {
+            "AppAuth": []
+          }
+        ]
+      }
+    },
+    "/api/personnel/departments": {
+      "get": {
+        "operationId": "apps_personnel_api_list_departments",
+        "summary": "List Departments",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DepartmentOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            }
+          }
+        },
+        "description": "Справочник подразделений.",
+        "tags": [
+          "Личный состав"
+        ],
+        "security": [
+          {
+            "AppAuth": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -634,6 +1195,706 @@
           "name"
         ],
         "title": "ApiTokenIn",
+        "type": "object"
+      },
+      "CadetOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "birth_date": {
+            "format": "date",
+            "title": "Birth Date",
+            "type": "string"
+          },
+          "birth_place": {
+            "title": "Birth Place",
+            "type": "string"
+          },
+          "gender": {
+            "title": "Gender",
+            "type": "string"
+          },
+          "gender_display": {
+            "title": "Gender Display",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "string"
+          },
+          "phone": {
+            "title": "Phone",
+            "type": "string"
+          },
+          "passport_series": {
+            "title": "Passport Series",
+            "type": "string"
+          },
+          "passport_number": {
+            "title": "Passport Number",
+            "type": "string"
+          },
+          "passport_unit_code": {
+            "title": "Passport Unit Code",
+            "type": "string"
+          },
+          "passport_issued_by": {
+            "title": "Passport Issued By",
+            "type": "string"
+          },
+          "passport_issue_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passport Issue Date"
+          },
+          "snils": {
+            "title": "Snils",
+            "type": "string"
+          },
+          "inn": {
+            "title": "Inn",
+            "type": "string"
+          },
+          "registration_address": {
+            "title": "Registration Address",
+            "type": "string"
+          },
+          "residence_address": {
+            "title": "Residence Address",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "string"
+          },
+          "rank_display": {
+            "title": "Rank Display",
+            "type": "string"
+          },
+          "personnel_number": {
+            "title": "Personnel Number",
+            "type": "string"
+          },
+          "id_card_number": {
+            "title": "Id Card Number",
+            "type": "string"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GroupOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enrollment_order_number": {
+            "title": "Enrollment Order Number",
+            "type": "string"
+          },
+          "enrollment_order_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enrollment Order Date"
+          },
+          "came_from": {
+            "title": "Came From",
+            "type": "string"
+          },
+          "contract_with": {
+            "title": "Contract With",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "full_name",
+          "birth_date",
+          "birth_place",
+          "gender",
+          "gender_display",
+          "position",
+          "phone",
+          "passport_series",
+          "passport_number",
+          "passport_unit_code",
+          "passport_issued_by",
+          "snils",
+          "inn",
+          "registration_address",
+          "residence_address",
+          "email",
+          "created_at",
+          "updated_at",
+          "rank",
+          "rank_display",
+          "personnel_number",
+          "id_card_number",
+          "enrollment_order_number",
+          "came_from",
+          "contract_with"
+        ],
+        "title": "CadetOut",
+        "type": "object"
+      },
+      "CadetPageOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CadetOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "items",
+          "meta"
+        ],
+        "title": "CadetPageOut",
+        "type": "object"
+      },
+      "GroupOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "course": {
+            "title": "Course",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "course"
+        ],
+        "title": "GroupOut",
+        "type": "object"
+      },
+      "PageMeta": {
+        "description": "Метаданные страницы списка (см. apps.core.pagination.paginate).",
+        "properties": {
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "pages": {
+            "title": "Pages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "page_size",
+          "total",
+          "pages"
+        ],
+        "title": "PageMeta",
+        "type": "object"
+      },
+      "EmployeeOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "birth_date": {
+            "format": "date",
+            "title": "Birth Date",
+            "type": "string"
+          },
+          "birth_place": {
+            "title": "Birth Place",
+            "type": "string"
+          },
+          "gender": {
+            "title": "Gender",
+            "type": "string"
+          },
+          "gender_display": {
+            "title": "Gender Display",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "string"
+          },
+          "phone": {
+            "title": "Phone",
+            "type": "string"
+          },
+          "passport_series": {
+            "title": "Passport Series",
+            "type": "string"
+          },
+          "passport_number": {
+            "title": "Passport Number",
+            "type": "string"
+          },
+          "passport_unit_code": {
+            "title": "Passport Unit Code",
+            "type": "string"
+          },
+          "passport_issued_by": {
+            "title": "Passport Issued By",
+            "type": "string"
+          },
+          "passport_issue_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passport Issue Date"
+          },
+          "snils": {
+            "title": "Snils",
+            "type": "string"
+          },
+          "inn": {
+            "title": "Inn",
+            "type": "string"
+          },
+          "registration_address": {
+            "title": "Registration Address",
+            "type": "string"
+          },
+          "residence_address": {
+            "title": "Residence Address",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "string"
+          },
+          "rank_display": {
+            "title": "Rank Display",
+            "type": "string"
+          },
+          "personnel_number": {
+            "title": "Personnel Number",
+            "type": "string"
+          },
+          "id_card_number": {
+            "title": "Id Card Number",
+            "type": "string"
+          },
+          "appointment_order_number": {
+            "title": "Appointment Order Number",
+            "type": "string"
+          },
+          "appointment_order_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Appointment Order Date"
+          }
+        },
+        "required": [
+          "id",
+          "full_name",
+          "birth_date",
+          "birth_place",
+          "gender",
+          "gender_display",
+          "position",
+          "phone",
+          "passport_series",
+          "passport_number",
+          "passport_unit_code",
+          "passport_issued_by",
+          "snils",
+          "inn",
+          "registration_address",
+          "residence_address",
+          "email",
+          "created_at",
+          "updated_at",
+          "rank",
+          "rank_display",
+          "personnel_number",
+          "id_card_number",
+          "appointment_order_number"
+        ],
+        "title": "EmployeeOut",
+        "type": "object"
+      },
+      "EmployeePageOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EmployeeOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "items",
+          "meta"
+        ],
+        "title": "EmployeePageOut",
+        "type": "object"
+      },
+      "WorkerOut": {
+        "description": "Работник — только общие поля.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "birth_date": {
+            "format": "date",
+            "title": "Birth Date",
+            "type": "string"
+          },
+          "birth_place": {
+            "title": "Birth Place",
+            "type": "string"
+          },
+          "gender": {
+            "title": "Gender",
+            "type": "string"
+          },
+          "gender_display": {
+            "title": "Gender Display",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "string"
+          },
+          "phone": {
+            "title": "Phone",
+            "type": "string"
+          },
+          "passport_series": {
+            "title": "Passport Series",
+            "type": "string"
+          },
+          "passport_number": {
+            "title": "Passport Number",
+            "type": "string"
+          },
+          "passport_unit_code": {
+            "title": "Passport Unit Code",
+            "type": "string"
+          },
+          "passport_issued_by": {
+            "title": "Passport Issued By",
+            "type": "string"
+          },
+          "passport_issue_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passport Issue Date"
+          },
+          "snils": {
+            "title": "Snils",
+            "type": "string"
+          },
+          "inn": {
+            "title": "Inn",
+            "type": "string"
+          },
+          "registration_address": {
+            "title": "Registration Address",
+            "type": "string"
+          },
+          "residence_address": {
+            "title": "Residence Address",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "full_name",
+          "birth_date",
+          "birth_place",
+          "gender",
+          "gender_display",
+          "position",
+          "phone",
+          "passport_series",
+          "passport_number",
+          "passport_unit_code",
+          "passport_issued_by",
+          "snils",
+          "inn",
+          "registration_address",
+          "residence_address",
+          "email",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "WorkerOut",
+        "type": "object"
+      },
+      "WorkerPageOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WorkerOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "items",
+          "meta"
+        ],
+        "title": "WorkerPageOut",
+        "type": "object"
+      },
+      "ChoiceOut": {
+        "description": "Вариант выбора (пол, звание): значение для фильтра и подпись.",
+        "properties": {
+          "value": {
+            "title": "Value",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "title": "ChoiceOut",
+        "type": "object"
+      },
+      "CourseOut": {
+        "properties": {
+          "value": {
+            "title": "Value",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "title": "CourseOut",
+        "type": "object"
+      },
+      "OptionsOut": {
+        "description": "Справочники для фильтров страницы «Личный состав».",
+        "properties": {
+          "genders": {
+            "items": {
+              "$ref": "#/components/schemas/ChoiceOut"
+            },
+            "title": "Genders",
+            "type": "array"
+          },
+          "ranks": {
+            "items": {
+              "$ref": "#/components/schemas/ChoiceOut"
+            },
+            "title": "Ranks",
+            "type": "array"
+          },
+          "courses": {
+            "items": {
+              "$ref": "#/components/schemas/CourseOut"
+            },
+            "title": "Courses",
+            "type": "array"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/GroupOut"
+            },
+            "title": "Groups",
+            "type": "array"
+          }
+        },
+        "required": [
+          "genders",
+          "ranks",
+          "courses",
+          "groups"
+        ],
+        "title": "OptionsOut",
+        "type": "object"
+      },
+      "DepartmentOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "short_name": {
+            "title": "Short Name",
+            "type": "string"
+          },
+          "order": {
+            "title": "Order",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "short_name",
+          "order"
+        ],
+        "title": "DepartmentOut",
         "type": "object"
       }
     },

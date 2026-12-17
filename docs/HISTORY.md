@@ -138,4 +138,34 @@
   `{login, password}`; профиль показывает телефон; типы из обновлённой схемы.
 - Тесты: pytest 81 (+23), vitest 37 (+2); браузерная проверка формы входа в Edge — 5/5.
 
+## 17.12.2026 — `apps.personnel`: личный состав (модели, API, страница)
+
+- Решения по открытым вопросам (17.12.2026): звание — choices (`Rank`), ФИО —
+  одной строкой, уникальность личного номера/телефона/СНИЛС/ИНН не нужна,
+  перевод между категориями (курсант → сотрудник) не отражается; телефон в
+  personnel — обычный `CharField` (`PhoneField` из accounts не переиспользуем).
+- Модели: `Department`, `Group` (курс 1–4 — свойство группы), миксины
+  `PersonBase` (общие поля; `user` — необязательный `OneToOne` с %(class)s) и
+  `UniformedPerson` (звание, личный номер, номер удостоверения), `Cadet`
+  (+ группа, приказ о зачислении, от кого поступил, контракт), `Employee`
+  (+ приказ о назначении на должность), `Worker` (только общие поля).
+  GIN-индексы pg_trgm по ФИО, миграция `personnel.0001` с `TrigramExtension`,
+  `django.contrib.postgres` в `INSTALLED_APPS`.
+- Право `personnel.view` (`Perm.PERSONNEL_VIEW`) + `sync_rbac`.
+- API `/api/personnel/*` (только чтение, `require_permission`): списки `/cadets`,
+  `/employees`, `/workers` — поиск по ФИО (`icontains`), фильтры (звание, пол,
+  группа, курс), `ordering` по белым спискам, `page`/`page_size` + `PageMeta`;
+  карточки по id; справочники `/options`, `/groups`, `/departments`.
+- Админка: 5 разделов, fieldsets (личные данные / документы / контакты /
+  учётная запись), поиск, фильтры, `autocomplete_fields` для групп.
+- Фронт: `entities/personnel` (типы, хуки `useCadets/useEmployees/useWorkers/
+  usePersonnelOptions`, `queryOptions` для prefetch), страница «Личный состав» —
+  `SegmentedControl` категорий, панель фильтров (поиск с `useDebouncedValue` 300 мс,
+  звание, пол, курс, группа), `DataTable`, сброс фильтров, смена страницы/сортировки
+  со сбросом на 1-ю; prefetch в `pagesRegistry`, guard `permissions: ['personnel.view']`.
+- Тесты: pytest 122 (+41: модели, API, админка), vitest 41 (+4), браузерная
+  проверка Edge/playwright-core — 13/13 (вкладки, поиск, фильтр, сброс, сортировка,
+  мобильная эмуляция 390×844 без переполнения). Миграция и `sync_rbac` применены
+  к dev-БД; OpenAPI и типы фронта перегенерированы.
+
 

@@ -26,6 +26,9 @@ class Perm:
     # Системные
     SYSTEM_LOGS_VIEW = "system.logs.view"
 
+    # Личный состав
+    PERSONNEL_VIEW = "personnel.view"
+
     # Строевки
     STROEVKI_CREATE = "stroevki.create"
     STROEVKI_EXPORT = "stroevki.export"
@@ -42,6 +45,7 @@ class Perm:
 
 PERMISSIONS: tuple[PermissionDef, ...] = (
     PermissionDef(Perm.SYSTEM_LOGS_VIEW, "Просмотр логов системы", "Система"),
+    PermissionDef(Perm.PERSONNEL_VIEW, "Просмотр личного состава", "Личный состав"),
     PermissionDef(Perm.STROEVKI_CREATE, "Подача строевок", "Строевки"),
     PermissionDef(Perm.STROEVKI_EXPORT, "Экспорт строевок по своим подразделениям", "Строевки"),
     PermissionDef(

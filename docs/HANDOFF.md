@@ -8,15 +8,39 @@
 
 ## Сейчас
 
-- Бэкенд: `apps.core` и `apps.accounts` (User, RBAC, JWT + API-токены,
-  `/api/auth/*`) готовы; 81 pytest-тест.
+- Бэкенд: `apps.core`, `apps.accounts` (User, RBAC, JWT + API-токены,
+  `/api/auth/*`) и `apps.personnel` (личный состав) готовы; 122 pytest-теста.
 - Фронтенд: каркас на Mantine 9 + TanStack Table 9 готов — провайдеры
   (Mantine/QueryClient/Router/Dates/Modals/Notifications), `AppShell` с меню из
   `GET /api/auth/me`, страница входа (react-hook-form + zod), реестр
   `pagesRegistry` + guard по `page.code`/`permissions`, слои FSD
   (`app/pages/widgets/features/entities/shared`), `shared/ui/DataTable`
-  (серверные пагинация/сортировка). 37 vitest-тестов (включая интеграционный
-  `src/app/App.test.tsx` про выход и стартовый лоадер); build и eslint чистые.
+  (серверные пагинация/сортировка), страница «Личный состав». 41 vitest-тест
+  (включая интеграционный `src/app/App.test.tsx` про выход и стартовый лоадер);
+  build и eslint чистые.
+- Личный состав (`apps.personnel`): три таблицы — `Cadet`, `Employee`, `Worker`
+  (общие поля `PersonBase`; звание, личный номер и номер удостоверения —
+  `UniformedPerson` только у курсантов и сотрудников), справочники `Department`,
+  `Group` (курс 1–4 — свойство группы, курс курсанта = `group.course`), админка
+  (fieldsets, поиск, фильтры, autocomplete групп). Решения 17.12.2026: звание —
+  choices `Rank` (список в коде), ФИО одной строкой, уникальность личного
+  номера/телефона/СНИЛС/ИНН не требуется, перевод между категориями не
+  отражаем, телефон в personnel — обычный текст (`PhoneField` не переиспользуем).
+  Поиск по ФИО — `icontains` + GIN pg_trgm (`django.contrib.postgres`,
+  миграция `personnel.0001` ставит `TrigramExtension` — доверенное расширение
+  PG 13+, ставится владельцем БД).
+- API `/api/personnel/*` (пока только чтение, право `personnel.view`): списки
+  `/cadets`, `/employees`, `/workers` (поиск по ФИО, фильтры звание/пол/группа/
+  курс, `ordering` по белому списку, `page`/`page_size`), карточки по id,
+  справочники `/options`, `/groups`, `/departments`. Данные заводятся в админке.
+- Страница «Личный состав»: вкладки «Курсанты/Сотрудники/Работники», панель
+  фильтров (поиск по ФИО с debounce 300 мс, звание, пол, курс, группа), таблица
+  `DataTable`, prefetch в `pagesRegistry` (справочники + первая страница
+  курсантов), guard `permissions: ['personnel.view']`. UI проверен в Edge
+  (десктоп + мобильная эмуляция 390×844, 13/13 проверок).
+- Dev-БД: миграция `personnel.0001` применена, `sync_rbac` выполнен (право
+  `personnel.view` добавлено: ролям его надо выдать в админке, суперпользователь
+  получает все права реестра автоматически).
 - Стартовый лоадер на весь экран держится, пока профиль и первая страница (чанк + `prefetch`)
   не готовы — каркас появляется сразу с готовой страницей, без «прыжка» спиннера.
 - Токены: JWT в localStorage (zustand persist, ключ `eiee.auth.tokens`);
@@ -40,12 +64,11 @@
 
 ## Следующий шаг
 
-1. Модуль `apps.personnel`: три категории личного состава — курсанты, сотрудники,
-   работники (отдельные таблицы; общие поля + миксин «звание / личный номер / номер
-   удостоверения» для курсантов и сотрудников; перечень полей — `docs/backlog.md`,
-   решение — `docs/architecture.md` §5). Модели + API с серверными
-   фильтрами/сортировкой/пагинацией → страница «Личный состав»
-   на `shared/ui/DataTable`.
+1. `apps.stroevki`: строевые записки и категории отсутствия (`docs/architecture.md`
+   §5) — `Stroevka` (тип: до/после занятий, дополнительная), `StroevkaEntry`,
+   `AbsenceCategory` (категории для работников и обучающихся, `requires_comment`,
+   системные), клонирование прошлой строевки, гибкий экспорт XLSX. Права уже
+   заведены (`stroevki.create`, `stroevki.export`, `stroevki.export_all`).
 
 ## Открытые вопросы
 
@@ -54,9 +77,9 @@
   (уточнить адрес/учётку).
 - Логи по API: файлы из `LOG_DIR` или таблица аудита — решить при реализации.
 - Подтверждение e-mail и восстановление пароля — нужно ли и когда.
-- Личный состав: звание — справочник или choices; ФИО — тремя полями или строкой;
-  уникальность личного номера/телефона/СНИЛС/ИНН; перевод между категориями
-  (подробнее — `docs/backlog.md`).
+- Личный состав: редактирование из веба (сейчас просмотр, данные — в админке) —
+  нужно ли и когда; привязка подразделений (`Department`) к людям/группам —
+  уточнить при реализации строевок (сейчас `Department` — справочник без FK).
 
 ## Шпаргалка
 
@@ -72,7 +95,13 @@
   `cd backend && .venv\Scripts\python.exe -X utf8 manage.py export_openapi_schema
   --api config.api.api --output ../docs/api/openapi.json --indent 2`),
   затем `cd frontend && npm run gen:api && npm run build`
-- права/страницы в БД: `manage.py sync_rbac`; токен вручную:
+- права/страницы в БД: `manage.py sync_rbac` (после деплоя — обязательно: новые
+  права из кода добавляются в БД; выдача ролям — в админке); токен вручную:
   `manage.py issue_api_token <логин> --name "..."`
+- после правки моделей/прав: `migrate` (dev-БД), затем `sync_rbac`, затем экспорт
+  OpenAPI → `npm run gen:api`
+- браузерная проверка UI: `%TEMP%\pw_igps` — `node check.mjs` (тема/a11y),
+  `node login.mjs` (вход), `node personnel.mjs` (личный состав); нужен запущенный
+  `npm run dev` (5173)
 
 

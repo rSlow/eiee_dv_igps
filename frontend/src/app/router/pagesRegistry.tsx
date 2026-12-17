@@ -1,6 +1,8 @@
 import type {QueryClient} from '@tanstack/react-query';
 import type {ComponentType} from 'react';
 
+import {cadetsQueryOptions, personnelOptionsQueryOptions} from '@entities/personnel';
+
 export interface PageRegistryEntry {
     /** Путь по умолчанию (как в backend/apps/accounts/pages.py) — для ответа 403 на закрытые разделы. */
     path: string;
@@ -30,6 +32,14 @@ export const pagesRegistry: Record<string, PageRegistryEntry> = {
     personnel: {
         path: '/personnel',
         load: () => import('@pages/personnel').then((module) => module.PersonnelPage),
+        // предзагрузка справочников фильтров и первой страницы курсантов
+        // (параметры совпадают с начальными: page=1, page_size=50)
+        prefetch: (queryClient) =>
+            Promise.all([
+                queryClient.ensureQueryData(personnelOptionsQueryOptions()),
+                queryClient.ensureQueryData(cadetsQueryOptions({page: 1, page_size: 50})),
+            ]),
+        permissions: ['personnel.view'],
     },
     stroevki: {
         path: '/stroevki',

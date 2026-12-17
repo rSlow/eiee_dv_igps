@@ -11,6 +11,7 @@ from ninja import NinjaAPI
 from apps.accounts.api import router as accounts_router
 from apps.accounts.auth import AppAuth
 from apps.core.errors import register_exception_handlers
+from apps.personnel.api import router as personnel_router
 
 api = NinjaAPI(
     title="eios.dv.ipgs.ru API",
@@ -29,4 +30,5 @@ api = NinjaAPI(
 register_exception_handlers(api)
 
 api.add_router("auth/", accounts_router)
+api.add_router("personnel/", personnel_router)
 

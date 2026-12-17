@@ -35,12 +35,14 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.postgres',  # GinIndex + pg_trgm (поиск по ФИО личного состава)
     'ninja',  # нужен для management-команды export_openapi_schema
     'ninja_jwt',
     'ninja_jwt.token_blacklist',  # blacklist refresh-токенов (logout/ротация)
     'django_ckeditor_5',
     'apps.core',
     'apps.accounts',
+    'apps.personnel',
 ]
 
 # Своя модель пользователя (ФИО + отчество, роли через Role/UserRole).

@@ -40,12 +40,15 @@ src/
                                (менеджер цветовой схемы → localStorage), queryClient.ts
   app/router/                  pagesRegistry.tsx, AppRoutes.tsx (useRoutes), RequireAuth.tsx, AppRouter.tsx
   widgets/app-layout/          AppLayout (AppShell) + AppNavbar (меню из me.pages) + UserMenu
-  pages/                       login, profile, forbidden, not-found, personnel/stroevki/journal/tests/testing (заглушки)
+  pages/                       login, profile, forbidden, not-found, personnel (таблица),
+                               stroevki/journal/tests/testing (заглушки)
   features/login/              LoginForm (RHF+zod), schema.ts, useLogin
   features/logout/             useLogout, LogoutButton
   features/color-scheme/       ColorSchemeToggle — светлая/тёмная тема в шапке
   features/accessibility/      A11ySync, AccessibilityToggle, a11yStore — версия для слабовидящих
   entities/session/            useMe (api/me.ts), hasPermission/hasPage/sortedPages/firstPagePath/formatRoles
+  entities/personnel/          api/personnel.ts — useCadets/useEmployees/useWorkers/usePersonnelOptions
+                               + queryOptions для prefetch; типы Cadet/Employee/Worker/PersonnelOptions
   shared/api/                  client.ts (apiClient, $api), tokens.ts, refresh.ts,
                                authMiddleware.ts, errors.ts, index.ts
   shared/lib/                  ordering.ts (SortingState ↔ строка ordering API), icons.tsx (Page.icon → Tabler)
@@ -111,6 +114,34 @@ src/
   `sync_rbac` (и выдать страницу роли в админке) → модуль `src/pages/<name>/index.ts`
   с компонентом → запись в `pagesRegistry` (`path`, `load`, при необходимости `prefetch`
   и `permissions`).
+
+## Страница «Личный состав»
+
+- `entities/personnel` — типы из схемы (`Cadet`, `Employee`, `Worker`, `Group`,
+  `PersonnelOptions`), хуки `$api.useQuery` с `placeholderData: keepPreviousData`
+  (таблица не мигает при смене страницы/фильтра), `personnelOptionsQueryOptions()` и
+  `cadetsQueryOptions(params)` — для `prefetch` в `pagesRegistry`.
+- `pages/personnel`:
+  - `model/filters.ts` — `PersonnelCategory`, `PersonnelFilters` (значения Select
+    хранятся строками), `EMPTY_FILTERS`, `buildListParams` (пустые фильтры не
+    отправляются, `group`/`course` → числа), `groupsForCourse` (группы выбранного курса),
+    `hasActiveFilters`; тесты `model/filters.test.ts`;
+  - `ui/columns.tsx` — колонки трёх категорий: id колонки = поле `ordering` API
+    (`rank`, `group__course`, `group__name`); несортируемые — `enableSorting: false`;
+    даты — dayjs `DD.MM.YYYY`, пустые значения — «—»;
+  - `ui/FiltersBar.tsx` — поиск по ФИО, звание (курсанты/сотрудники), пол, курс и
+    группа (курсанты; при смене курса группа сбрасывается), кнопка сброса;
+  - `ui/PersonnelPage.tsx` — `SegmentedControl` категорий + один из трёх компонентов
+    таблиц (`CadetsTable`/`EmployeesTable`/`WorkersTable` — каждый со своим хуком и
+    `DataTable`). При смене категории/фильтра/сортировки страница сбрасывается на 1;
+    поиск — `useDebouncedValue` из `@mantine/hooks` (300 мс), при очистке поля запрос
+    без поиска уходит сразу.
+- Запросы: `$api.useQuery('get', '/api/personnel/cadets', {params: {query: params}}, ...)`.
+- В `pagesRegistry`: `prefetch` (справочники фильтров + первая страница курсантов,
+  `page=1, page_size=50` — ключ совпадает с начальным запросом страницы) и
+  `permissions: ['personnel.view']`.
+- Браузерная проверка — `%TEMP%\pw_igps\personnel.mjs` (вкладки, поиск, фильтр,
+  сброс, сортировка, мобильная вёрстка; 13 проверок).
 
 ## Тема и версия для слабовидящих
 

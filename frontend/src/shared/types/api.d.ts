@@ -128,6 +128,186 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/personnel/cadets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Cadets
+         * @description Список курсантов: поиск по ФИО, фильтры по званию, группе, курсу и полу.
+         */
+        get: operations["apps_personnel_api_list_cadets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/personnel/cadets/{cadet_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Cadet
+         * @description Карточка курсанта.
+         */
+        get: operations["apps_personnel_api_get_cadet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/personnel/employees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Employees
+         * @description Список сотрудников: поиск по ФИО, фильтры по званию и полу.
+         */
+        get: operations["apps_personnel_api_list_employees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/personnel/employees/{employee_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Employee
+         * @description Карточка сотрудника.
+         */
+        get: operations["apps_personnel_api_get_employee"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/personnel/workers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Workers
+         * @description Список работников: поиск по ФИО и фильтр по полу.
+         */
+        get: operations["apps_personnel_api_list_workers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/personnel/workers/{worker_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Worker
+         * @description Карточка работника.
+         */
+        get: operations["apps_personnel_api_get_worker"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/personnel/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Options
+         * @description Справочники для фильтров страницы: пол, звания, курсы, группы.
+         */
+        get: operations["apps_personnel_api_get_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/personnel/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Groups
+         * @description Справочник учебных групп (курс + название).
+         */
+        get: operations["apps_personnel_api_list_groups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/personnel/departments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Departments
+         * @description Справочник подразделений.
+         */
+        get: operations["apps_personnel_api_list_departments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -263,6 +443,283 @@ export interface components {
             name: string;
             /** Expires At */
             expires_at?: string | null;
+        };
+        /** CadetOut */
+        CadetOut: {
+            /** Id */
+            id: number;
+            /** Full Name */
+            full_name: string;
+            /**
+             * Birth Date
+             * Format: date
+             */
+            birth_date: string;
+            /** Birth Place */
+            birth_place: string;
+            /** Gender */
+            gender: string;
+            /** Gender Display */
+            gender_display: string;
+            /** Position */
+            position: string;
+            /** Phone */
+            phone: string;
+            /** Passport Series */
+            passport_series: string;
+            /** Passport Number */
+            passport_number: string;
+            /** Passport Unit Code */
+            passport_unit_code: string;
+            /** Passport Issued By */
+            passport_issued_by: string;
+            /** Passport Issue Date */
+            passport_issue_date?: string | null;
+            /** Snils */
+            snils: string;
+            /** Inn */
+            inn: string;
+            /** Registration Address */
+            registration_address: string;
+            /** Residence Address */
+            residence_address: string;
+            /** Email */
+            email: string;
+            /** User Id */
+            user_id?: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Rank */
+            rank: string;
+            /** Rank Display */
+            rank_display: string;
+            /** Personnel Number */
+            personnel_number: string;
+            /** Id Card Number */
+            id_card_number: string;
+            group?: components["schemas"]["GroupOut"] | null;
+            /** Enrollment Order Number */
+            enrollment_order_number: string;
+            /** Enrollment Order Date */
+            enrollment_order_date?: string | null;
+            /** Came From */
+            came_from: string;
+            /** Contract With */
+            contract_with: string;
+        };
+        /** CadetPageOut */
+        CadetPageOut: {
+            /** Items */
+            items: components["schemas"]["CadetOut"][];
+            meta: components["schemas"]["PageMeta"];
+        };
+        /** GroupOut */
+        GroupOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Course */
+            course: number;
+        };
+        /**
+         * PageMeta
+         * @description Метаданные страницы списка (см. apps.core.pagination.paginate).
+         */
+        PageMeta: {
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+            /** Pages */
+            pages: number;
+        };
+        /** EmployeeOut */
+        EmployeeOut: {
+            /** Id */
+            id: number;
+            /** Full Name */
+            full_name: string;
+            /**
+             * Birth Date
+             * Format: date
+             */
+            birth_date: string;
+            /** Birth Place */
+            birth_place: string;
+            /** Gender */
+            gender: string;
+            /** Gender Display */
+            gender_display: string;
+            /** Position */
+            position: string;
+            /** Phone */
+            phone: string;
+            /** Passport Series */
+            passport_series: string;
+            /** Passport Number */
+            passport_number: string;
+            /** Passport Unit Code */
+            passport_unit_code: string;
+            /** Passport Issued By */
+            passport_issued_by: string;
+            /** Passport Issue Date */
+            passport_issue_date?: string | null;
+            /** Snils */
+            snils: string;
+            /** Inn */
+            inn: string;
+            /** Registration Address */
+            registration_address: string;
+            /** Residence Address */
+            residence_address: string;
+            /** Email */
+            email: string;
+            /** User Id */
+            user_id?: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Rank */
+            rank: string;
+            /** Rank Display */
+            rank_display: string;
+            /** Personnel Number */
+            personnel_number: string;
+            /** Id Card Number */
+            id_card_number: string;
+            /** Appointment Order Number */
+            appointment_order_number: string;
+            /** Appointment Order Date */
+            appointment_order_date?: string | null;
+        };
+        /** EmployeePageOut */
+        EmployeePageOut: {
+            /** Items */
+            items: components["schemas"]["EmployeeOut"][];
+            meta: components["schemas"]["PageMeta"];
+        };
+        /**
+         * WorkerOut
+         * @description Работник — только общие поля.
+         */
+        WorkerOut: {
+            /** Id */
+            id: number;
+            /** Full Name */
+            full_name: string;
+            /**
+             * Birth Date
+             * Format: date
+             */
+            birth_date: string;
+            /** Birth Place */
+            birth_place: string;
+            /** Gender */
+            gender: string;
+            /** Gender Display */
+            gender_display: string;
+            /** Position */
+            position: string;
+            /** Phone */
+            phone: string;
+            /** Passport Series */
+            passport_series: string;
+            /** Passport Number */
+            passport_number: string;
+            /** Passport Unit Code */
+            passport_unit_code: string;
+            /** Passport Issued By */
+            passport_issued_by: string;
+            /** Passport Issue Date */
+            passport_issue_date?: string | null;
+            /** Snils */
+            snils: string;
+            /** Inn */
+            inn: string;
+            /** Registration Address */
+            registration_address: string;
+            /** Residence Address */
+            residence_address: string;
+            /** Email */
+            email: string;
+            /** User Id */
+            user_id?: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** WorkerPageOut */
+        WorkerPageOut: {
+            /** Items */
+            items: components["schemas"]["WorkerOut"][];
+            meta: components["schemas"]["PageMeta"];
+        };
+        /**
+         * ChoiceOut
+         * @description Вариант выбора (пол, звание): значение для фильтра и подпись.
+         */
+        ChoiceOut: {
+            /** Value */
+            value: string;
+            /** Label */
+            label: string;
+        };
+        /** CourseOut */
+        CourseOut: {
+            /** Value */
+            value: number;
+            /** Label */
+            label: string;
+        };
+        /**
+         * OptionsOut
+         * @description Справочники для фильтров страницы «Личный состав».
+         */
+        OptionsOut: {
+            /** Genders */
+            genders: components["schemas"]["ChoiceOut"][];
+            /** Ranks */
+            ranks: components["schemas"]["ChoiceOut"][];
+            /** Courses */
+            courses: components["schemas"]["CourseOut"][];
+            /** Groups */
+            groups: components["schemas"]["GroupOut"][];
+        };
+        /** DepartmentOut */
+        DepartmentOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Short Name */
+            short_name: string;
+            /** Order */
+            order: number;
         };
     };
     responses: never;
@@ -427,6 +884,214 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OkOut"];
+                };
+            };
+        };
+    };
+    apps_personnel_api_list_cadets: {
+        parameters: {
+            query?: {
+                search?: string | null;
+                rank?: string | null;
+                group?: number | null;
+                course?: number | null;
+                gender?: string | null;
+                ordering?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CadetPageOut"];
+                };
+            };
+        };
+    };
+    apps_personnel_api_get_cadet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cadet_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CadetOut"];
+                };
+            };
+        };
+    };
+    apps_personnel_api_list_employees: {
+        parameters: {
+            query?: {
+                search?: string | null;
+                rank?: string | null;
+                gender?: string | null;
+                ordering?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeePageOut"];
+                };
+            };
+        };
+    };
+    apps_personnel_api_get_employee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeOut"];
+                };
+            };
+        };
+    };
+    apps_personnel_api_list_workers: {
+        parameters: {
+            query?: {
+                search?: string | null;
+                gender?: string | null;
+                ordering?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkerPageOut"];
+                };
+            };
+        };
+    };
+    apps_personnel_api_get_worker: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                worker_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkerOut"];
+                };
+            };
+        };
+    };
+    apps_personnel_api_get_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionsOut"];
+                };
+            };
+        };
+    };
+    apps_personnel_api_list_groups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupOut"][];
+                };
+            };
+        };
+    };
+    apps_personnel_api_list_departments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentOut"][];
                 };
             };
         };

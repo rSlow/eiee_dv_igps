@@ -31,10 +31,13 @@ backend/
   config/settings/     base / dev / prod / test
   apps/core/           общее: models, errors, pagination, queryset, schemas, xlsx
   apps/accounts/       User, RBAC, JWT + API-токены, /api/auth/*
+  apps/personnel/      личный состав: Cadet, Employee, Worker, Department, Group
 ```
 
 - `apps.core` своих таблиц не имеет (только абстрактные миксины) → миграций нет.
-- `apps.accounts` — единственное приложение с моделями и миграциями (`0001_initial`).
+- Приложения с моделями и миграциями: `apps.accounts` (`0001_initial`,
+  `0002_user_phone_alter_user_email`) и `apps.personnel` (`0001_initial` — таблицы
+  + `TrigramExtension` pg_trgm; в `INSTALLED_APPS` есть `django.contrib.postgres`).
 - Роутеры подключаются в `config/api.py`: `api.add_router("auth/", accounts_router)` —
   новое приложение = новый `add_router("<префикс>/", router)`.
 
@@ -90,6 +93,29 @@ backend/
   `pages` (code/title/path/icon/order) — источник меню и маршрутов фронта.
 - Команды: `manage.py sync_rbac`; `manage.py issue_api_token <логин> [--name] [--days]
   [--permission <код>]` (сырой токен печатается один раз).
+
+## Личный состав (`apps.personnel`, реализовано)
+
+- Три отдельные таблицы — `Cadet`, `Employee`, `Worker`; общие поля — абстрактный
+  `PersonBase` (`full_name` и `birth_date` обязательны, остальное необязательно;
+  телефон — обычный `CharField`, `PhoneField` из accounts не используется; `user` —
+  необязательный `OneToOne` к `accounts.User`, `related_name="%(class)s"`).
+  Звание (`rank`, choices `Rank`), `personnel_number`, `id_card_number` — миксин
+  `UniformedPerson` (только курсанты и сотрудники).
+- Справочники: `Department` (название, краткое, порядок; пока без FK у людей),
+  `Group` (`name`, `course` 1–4, unique `course+name`). Курс курсанта = `group.course`.
+- Поиск по ФИО — `full_name__icontains` + GIN-индекс `gin_trgm_ops` (pg_trgm;
+  `TrigramExtension` в миграции — доверенное расширение PG 13+, владелец БД может
+  создать его без суперпользователя).
+- Право `personnel.view` (`Perm.PERSONNEL_VIEW`). API `/api/personnel/*` — только
+  чтение: `GET /cadets`, `/employees`, `/workers` (`search`, `rank`, `gender`,
+  `group`, `course`, `ordering`, `page`, `page_size`), `GET /<категория>/{id}`,
+  `/options`, `/groups`, `/departments`. Белые списки сортировки — `CADET_SORT_FIELDS`
+  и т.д.; id колонок таблицы фронта совпадают с именами полей (в т.ч. `group__course`,
+  `group__name`).
+- Данные заводятся в админке: fieldsets (личные данные / служебные / документы /
+  контакты / учётная запись), поиск, фильтры (`rank`, `gender`, `group__course`),
+  `autocomplete_fields` для групп.
 
 ## Прочее
 
