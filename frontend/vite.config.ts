@@ -1,30 +1,35 @@
-import {defineConfig} from 'vite'
+import {defineConfig} from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 
 // import.meta.dirname (вместо __dirname) — требование нативного загрузчика конфига Vite 8
 const rootDir = import.meta.dirname
 
+/** Алиасы слоёв FSD (должны совпадать с paths в tsconfig.app.json). */
+const srcAliases: Record<string, string> = {
+    '@': './src',
+    '@app': './src/app',
+    '@pages': './src/pages',
+    '@widgets': './src/widgets',
+    '@features': './src/features',
+    '@entities': './src/entities',
+    '@shared': './src/shared',
+}
+
 export default defineConfig({
     plugins: [react()],
     resolve: {
-        alias: {
-            '@': path.resolve(rootDir, './src'),
-            '@components': path.resolve(rootDir, './src/components'),
-            '@features': path.resolve(rootDir, './src/features'),
-            '@shared': path.resolve(rootDir, './src/shared'),
-            '@services': path.resolve(rootDir, './src/services'),
-            '@hooks': path.resolve(rootDir, './src/hooks'),
-            '@types': path.resolve(rootDir, './src/types'),
-        },
+        alias: Object.fromEntries(
+            Object.entries(srcAliases).map(([alias, rel]) => [alias, path.resolve(rootDir, rel)]),
+        ),
     },
     css: {
         preprocessorOptions: {
             scss: {
-                // Глобальные переменные/миксины будут доступны во всех .scss файлах
-                additionalData: `@use "@/styles/variables.scss" as *;`
-            }
-        }
+                // Глобальные переменные/миксины доступны во всех .scss файлах (src/styles/variables.scss)
+                additionalData: `@use "@/styles/variables.scss" as *;`,
+            },
+        },
     },
     server: {
         // В dev браузер ходит на тот же origin (Vite), поэтому CORS не нужен.
@@ -36,5 +41,11 @@ export default defineConfig({
                 changeOrigin: true,
             },
         },
+    },
+    test: {
+        environment: 'jsdom',
+        setupFiles: ['./src/test/setup.ts'],
+        include: ['src/**/*.test.{ts,tsx}'],
+        css: false,
     },
 })

@@ -43,11 +43,13 @@
 
 - Аутентификация — **локальные логины** (без AD/LDAP). Веб — JWT (`django-ninja-jwt`):
   access — 30 минут, refresh — 14 дней (`JWT_ACCESS_MINUTES`/`JWT_REFRESH_DAYS`).
-  На MVP оба токена возвращаются в теле ответа `/api/auth/login`; способ хранения
-  на фронте (память/localStorage) решим вместе с каркасом фронта, httpOnly-cookie —
-  возможное усиление позже. Ротация: `/api/auth/refresh` выдаёт новую пару, старый
-  refresh уходит в blacklist (`ninja_jwt.token_blacklist`); `/api/auth/logout` —
-  blacklist refresh.
+  На MVP оба токена возвращаются в теле ответа `/api/auth/login` и хранятся на
+  фронте в localStorage (zustand persist, ключ `eiee.auth.tokens`); middleware
+  api-клиента подставляет `Authorization: Bearer`, при 401 один раз обновляет пару
+  через `/api/auth/refresh` (single-flight) и повторяет запрос, при неудаче —
+  очищает сессию. httpOnly-cookie — возможное усиление позже. Ротация:
+  `/api/auth/refresh` выдаёт новую пару, старый refresh уходит в blacklist
+  (`ninja_jwt.token_blacklist`); `/api/auth/logout` — blacklist refresh.
 - **Единый заголовок** `Authorization: Bearer <...>` (`AppAuth`): три части через
   точку → JWT, иначе — персональный API-токен. Пользователь кладётся в `request.user`,
   для API-токена дополнительно `request.api_token`.
@@ -177,12 +179,27 @@
 
 ## 8. Фронтенд
 
-- Слои FSD: `app/`, `pages/`, `widgets/`, `features/`, `entities/`, `shared/`.
-  Страница = отдельный модуль, lazy-загрузка, реестр страниц ↔ `page.code` из `/api/auth/me`.
+- Слои FSD: `app/`, `pages/`, `widgets/`, `features/`, `entities/`, `shared/`
+  (алиасы `@app`, `@pages`, `@widgets`, `@features`, `@entities`, `@shared` в
+  `vite.config.ts` и tsconfig; `@` → `src`).
+- Каркас (готов): `app/providers` (MantineProvider + тема, DatesProvider ru,
+  ModalsProvider, Notifications, QueryClient); `app/router` — `pagesRegistry`
+  (`page.code` → lazy-страница), маршруты строятся по `pages` из `/api/auth/me`,
+  `RequireAuth` (без токена → `/login?next=...`), путь из реестра без доступа → 403,
+  прочие → 404; `widgets/app-layout` (AppShell: шапка, меню разделов, меню
+  пользователя). Страницы: `login`, `profile`, заглушки разделов.
+- Авторизация на фронте: `shared/api/tokens.ts` (zustand + persist),
+  `shared/api/refresh.ts` + `authMiddleware` (Bearer, повтор после refresh),
+  `entities/session` (`useMe`, `hasPermission`, `hasPage`, `sortedPages`);
+  форма входа — `features/login` (react-hook-form + zod), выход — `features/logout`.
 - UI: **Mantine 9** (core, hooks, dates, notifications, modals) + **TanStack Table 9**
-  (обёртка `shared/ui/DataTable`, multi-row header для журнала) + **dnd-kit**
-  (ранжирование ответов) + **dayjs** (ru locale).
-- Ошибки API — единого формата (`shared/api` парсит `{code, message, details}`).
+  (обёртка `shared/ui/DataTable`: серверные пагинация и сортировка, `ordering` API
+  ↔ TanStack — `shared/lib/ordering`) + **dnd-kit** (ранжирование ответов) +
+  **dayjs** (ru locale). PostCSS-пресет Mantine (`postcss.config.cjs`); SCSS
+  (sass-embedded) с автоимпортом `src/styles/variables.scss` сохранён.
+  Иконки — `@tabler/icons-react`, соответствие `Page.icon` → иконка — `shared/lib/icons.tsx`.
+- Ошибки API — единого формата (`shared/api/errors.ts` парсит `{code, message, details}`).
+- Тесты фронта — vitest + React Testing Library (`npm test`), setup — `src/test/setup.ts`.
 - Мобильная адаптация — по возможности; приоритет: строевки, тесты, личный состав.
 
 ## 9. Порядок работ

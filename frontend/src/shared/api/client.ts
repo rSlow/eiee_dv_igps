@@ -1,7 +1,9 @@
 import createFetchClient from 'openapi-fetch';
 import createQueryClient from 'openapi-react-query';
 
-import type { paths } from '@shared/types/api';
+import type {paths} from '@shared/types/api';
+
+import {authMiddleware} from './authMiddleware';
 
 /**
  * Базовый адрес API.
@@ -14,10 +16,14 @@ import type { paths } from '@shared/types/api';
  */
 const baseUrl = import.meta.env.VITE_API_URL ?? '';
 
-export const apiClient = createFetchClient<paths>({ baseUrl });
+export const apiClient = createFetchClient<paths>({baseUrl});
+
+// Подставляет Bearer-токен и обновляет сессию при 401 (см. authMiddleware).
+apiClient.use(authMiddleware);
 
 /**
  * Обёртка над @tanstack/react-query.
- * Пример: $api.useQuery('get', '/api/<путь>/', { params: { query: { page: 1 } } })
+ * Пример: $api.useQuery('get', '/api/auth/me', {}, { enabled })
  */
 export const $api = createQueryClient(apiClient);
+

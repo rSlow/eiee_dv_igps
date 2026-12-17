@@ -48,3 +48,22 @@
 - Отчество перенесено в блок «Персональная информация» (Фамилия, Имя, Отчество, e-mail).
 - Команда `manage.py issue_api_token <логин> [--name] [--days] [--permission]`
   + 4 теста (всего 42).
+
+## 17.12.2026 — каркас фронтенда (Mantine 9, TanStack Table 9)
+
+- Зависимости: `@mantine/core|hooks|dates|notifications|modals` 9.9, `@tanstack/react-table` 9.3,
+  `@dnd-kit/core|sortable|utilities`, `dayjs`, `@tabler/icons-react`; dev — `postcss`,
+  `postcss-preset-mantine`, `postcss-simple-vars`, `vitest`, `@testing-library/react`,
+  `@testing-library/jest-dom`, `jsdom`. PostCSS-пресет Mantine (`postcss.config.cjs`),
+  SCSS-обвязка (автоимпорт `variables.scss`) сохранена.
+- FSD-структура `src/app|pages|widgets|features|entities|shared`, алиасы `@app`…`@shared`;
+  tsconfig переведён на `noEmit` (без эмиссии .d.ts рядом с исходниками).
+- Авторизация: zustand-persist токенов в localStorage, `authMiddleware` (Bearer + повтор
+  после refresh), `entities/session` (`useMe`, права/страницы), `features/login` (RHF + zod),
+  `features/logout`.
+- Роутинг: `pagesRegistry` (code → lazy-страница), маршруты из `pages` `/api/auth/me`,
+  `RequireAuth`, 403/404; `AppShell` с меню и меню пользователя. Страницы: login, profile,
+  заглушки personnel/stroevki/journal/tests/testing.
+- `shared/ui/DataTable` на TanStack Table 9 (серверные пагинация/сортировка), `shared/lib/ordering`
+  (ordering ↔ SortingState), `shared/api/errors` (единый формат ошибок).
+- Тесты: vitest + RTL, 22 шт.; `npm run build`, `npm run lint` — чисто.

@@ -9,10 +9,8 @@
       "node"
     ],
     "skipLibCheck": true,
-    /* Обязательно для составных проектов */
-    "composite": true,
-    "emitDeclarationOnly": true,
-    "declaration": true,
+    /* Конфиг только проверяется типами, JS собирает Vite */
+    "noEmit": true,
     /* Bundler mode */
     "module": "nodenext",
     "allowImportingTsExtensions": true,

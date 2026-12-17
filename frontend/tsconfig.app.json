@@ -4,7 +4,8 @@
     "target": "es2023",
     "lib": [
       "ES2023",
-      "DOM"
+      "DOM",
+      "DOM.Iterable"
     ],
     "module": "esnext",
     "types": [
@@ -12,21 +13,19 @@
     ],
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
-    /* Алиасы должны совпадать с resolve.alias в vite.config.ts
+    /* Алиасы слоёв FSD — должны совпадать с resolve.alias в vite.config.ts
        (пути считаются от tsconfig, поэтому baseUrl не нужен — он deprecated в TS 6) */
     "paths": {
       "@/*": ["./src/*"],
-      "@components/*": ["./src/components/*"],
+      "@app/*": ["./src/app/*"],
+      "@pages/*": ["./src/pages/*"],
+      "@widgets/*": ["./src/widgets/*"],
       "@features/*": ["./src/features/*"],
-      "@shared/*": ["./src/shared/*"],
-      "@services/*": ["./src/services/*"],
-      "@hooks/*": ["./src/hooks/*"],
-      "@types/*": ["./src/types/*"]
+      "@entities/*": ["./src/entities/*"],
+      "@shared/*": ["./src/shared/*"]
     },
-    /* Обязательно для составных проектов */
-    "composite": true,
-    "emitDeclarationOnly": true,
-    "declaration": true,
+    /* Сборка только проверяет типы, JS собирает Vite */
+    "noEmit": true,
     /* Bundler mode */
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,

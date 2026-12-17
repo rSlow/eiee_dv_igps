@@ -15,23 +15,23 @@
       "@/*": [
         "./src/*"
       ],
-      "@components/*": [
-        "./src/components/*"
+      "@app/*": [
+        "./src/app/*"
+      ],
+      "@pages/*": [
+        "./src/pages/*"
+      ],
+      "@widgets/*": [
+        "./src/widgets/*"
       ],
       "@features/*": [
         "./src/features/*"
       ],
+      "@entities/*": [
+        "./src/entities/*"
+      ],
       "@shared/*": [
         "./src/shared/*"
-      ],
-      "@services/*": [
-        "./src/services/*"
-      ],
-      "@hooks/*": [
-        "./src/hooks/*"
-      ],
-      "@types/*": [
-        "./src/types/*"
       ]
     }
   }
