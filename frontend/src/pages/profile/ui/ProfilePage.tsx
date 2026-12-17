@@ -10,7 +10,7 @@ export function ProfilePage() {
     const {data: me, isPending, error} = useMe();
 
     if (isPending) {
-        return <FullScreenLoader label="Загрузка профиля…"/>;
+        return <FullScreenLoader variant="content" label="Загрузка профиля…"/>;
     }
 
     if (error || !me) {

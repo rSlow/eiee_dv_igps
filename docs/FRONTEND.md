@@ -156,6 +156,10 @@ src/
 - dayjs: `import 'dayjs/locale/ru'; dayjs.locale('ru')` в `AppProviders` (+ `DatesProvider`).
 - Иконки: `shared/lib/icons.tsx` — `getPageIcon(Page.icon)` (user/users/clipboard/book/list/check,
   неизвестное → `IconPoint`); новые иконки добавлять туда же.
+- `FullScreenLoader`: `variant="viewport"` (высота `100dvh` — до отрисовки каркаса, в `AppRoutes`)
+  и `variant="content"` (внутри `AppShell.Main`: `minHeight: calc(100dvh - var(--app-shell-header-offset)
+  - var(--app-shell-padding) * 2)`, иначе 100vh не учитывает шапку/отступы — лоадер уезжает
+  вниз-вправо и появляется прокрутка). Внутри каркаса всегда `content`.
 
 ### Тесты (vitest + RTL)
 

@@ -27,7 +27,7 @@ function PageOutlet({code}: {code: string}) {
 
     const Page = entry.component;
     return (
-        <Suspense fallback={<FullScreenLoader/>}>
+        <Suspense fallback={<FullScreenLoader variant="content"/>}>
             <Page/>
         </Suspense>
     );

@@ -79,3 +79,9 @@
 - Добавлены `docs/BACKEND.md` и `docs/FRONTEND.md` — краткие справочники (карта кода,
   контракты, грабли Mantine 9 / TanStack Table 9 / openapi-fetch / react-query / vitest).
 - В `docs/backlog.md` занесены: тёмная тема, версия для слабовидящих, вход по e-mail/телефону (+7).
+
+## 17.12.2026 — центрирование загрузчика внутри AppShell
+
+- `FullScreenLoader` получил `variant`: `viewport` (100dvh, до каркаса) и `content` —
+  для области контента `AppShell.Main` (высота `100dvh` минус шапка и отступы через
+  CSS-переменные AppShell). Устранён сдвиг спиннера вниз-вправо и лишняя прокрутка.

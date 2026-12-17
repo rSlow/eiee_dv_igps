@@ -1,4 +1,4 @@
-export {FullScreenLoader} from './FullScreenLoader';
+export {FullScreenLoader, type LoaderVariant} from './FullScreenLoader';
 export {PagePlaceholder} from './PagePlaceholder';
 export {
     createDataTableColumnHelper,
